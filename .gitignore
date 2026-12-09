@@ -1,0 +1,30 @@
+# Virtual Environment
+.venv/
+venv/
+
+# Python Cache
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Environment Variables
+.env
+.env.*
+!.env.example
+
+# Test Evidence
+screenshots/
+reports/
+test-results/
+playwright-report/
+
+# Test Data
+test_data/
+
+# IDE
+.vscode/
+.idea/
+
+# Temporary Files
+*.log
+*.tmp
