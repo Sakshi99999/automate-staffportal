@@ -3,8 +3,10 @@ import time
 import json
 import re
 from pathlib import Path
+from contextlib import contextmanager
 
 from playwright.sync_api import Page, expect
+from utils.step_tracker import record_case
 
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -39,12 +41,143 @@ class RegisterPage:
         })
 
     # ==========================================
+    # TEST CASE CHECKPOINT
+    # ==========================================
+
+    @contextmanager
+    def checkpoint(self, case_id, description):
+
+        try:
+            yield
+
+        except Exception as error:
+
+            record_case(
+                case_id,
+                "FAIL",
+                f"{description}: {type(error).__name__}"
+            )
+
+            raise
+
+        else:
+
+            record_case(
+                case_id,
+                "PASS",
+                description
+            )
+
+    # ==========================================
+    # VALIDATION CHECK
+    # ==========================================
+
+    def verify_field_validation(self, name):
+
+        field = self.field(name)
+
+        expect(field).to_be_visible(timeout=15000)
+
+        result = field.evaluate(r"""
+            el => {
+
+                const errors = [];
+
+                const visible = node => {
+
+                    if (!node) return false;
+
+                    const style = getComputedStyle(node);
+
+                    return (
+                        node.getClientRects().length > 0 &&
+                        style.visibility !== "hidden" &&
+                        style.display !== "none"
+                    );
+                };
+
+                const errorPattern =
+                    /ไม่ถูกต้อง|ผิดพลาด|ถูกใช้|ซ้ำ|กรุณากรอก|ไม่สามารถ|invalid|duplicate|already used|already registered|required/i;
+
+                if (el.validity && !el.validity.valid) {
+                    errors.push("Native validation error");
+                }
+
+                if (
+                    el.getAttribute("aria-invalid") === "true"
+                ) {
+                    errors.push("aria-invalid=true");
+                }
+
+                const ids = [
+                    el.getAttribute("aria-describedby"),
+                    el.getAttribute("aria-errormessage")
+                ]
+                .filter(Boolean)
+                .join(" ")
+                .split(/\s+/);
+
+                for (const id of ids) {
+
+                    if (!id) continue;
+
+                    const node =
+                        document.getElementById(id);
+
+                    if (
+                        visible(node) &&
+                        errorPattern.test(node.textContent)
+                    ) {
+                        errors.push(
+                            "Linked validation message"
+                        );
+                    }
+                }
+
+                return {
+                    valid: errors.length === 0,
+                    errors: errors
+                };
+            }
+        """)
+
+        if not result["valid"]:
+
+            self.focus_field(field)
+
+            safe_name = re.sub(
+                r"[^a-zA-Z0-9_-]",
+                "_",
+                name
+            )
+
+            self.screenshot(
+                f"REG-validation-failed-{safe_name}.png"
+            )
+
+            raise AssertionError(
+                f"Validation failed: {name}"
+            )
+
+        print(
+            f"[VALIDATION OK] {name}",
+            flush=True
+        )
+
+    def verify_fields_validation(self, names):
+
+        for name in names:
+            self.verify_field_validation(name)
+
+    # ==========================================
     # COMMON FUNCTIONS
     # ==========================================
 
     def field(self, name):
 
-        return self.page.locator(f'[name="{name}"]')
+        return self.page.locator(
+            f'[name="{name}"]'
+        )
 
     def focus_field(self, locator):
 
@@ -140,8 +273,6 @@ class RegisterPage:
             timeout=15000
         )
 
-        # Scroll to upload area
-
         locator.evaluate("""
             element => {
 
@@ -167,11 +298,22 @@ class RegisterPage:
 
         self.page.wait_for_timeout(600)
 
-        print(f"[UPLOAD] Selecting {filename}", flush=True)
+        print(
+            f"[UPLOAD] Selecting {filename}",
+            flush=True
+        )
+
         started = time.perf_counter()
+
         locator.set_input_files(str(path))
+
         elapsed = time.perf_counter() - started
-        print(f"[UPLOAD ACTION DONE] {filename} ({elapsed:.2f} sec) — file selection only", flush=True)
+
+        print(
+            f"[UPLOAD ACTION DONE] {filename} "
+            f"({elapsed:.2f} sec) — file selection only",
+            flush=True
+        )
 
         self.page.wait_for_timeout(800)
 
@@ -185,7 +327,12 @@ class RegisterPage:
         self.page.screenshot(
             path=str(SCREENSHOT_DIR / filename),
             full_page=full_page,
-            mask=[self.page.locator('input:not([type="checkbox"])'), self.page.locator("textarea")]
+            mask=[
+                self.page.locator(
+                    'input:not([type="checkbox"])'
+                ),
+                self.page.locator("textarea")
+            ]
         )
 
     # ==========================================
@@ -220,7 +367,7 @@ class RegisterPage:
         print("[OK] Registration page opened")
 
     # ==========================================
-    # 02 UPLOAD PROFILE IMAGE FIRST
+    # 02 UPLOAD PROFILE IMAGE
     # ==========================================
 
     def upload_profile(self):
@@ -255,22 +402,53 @@ class RegisterPage:
             full_page=False
         )
 
-        selector = os.getenv("QA_AVATAR_PREVIEW_SELECTOR", "").strip()
+        selector = os.getenv(
+            "QA_AVATAR_PREVIEW_SELECTOR",
+            ""
+        ).strip()
+
         if selector:
+
             preview = self.page.locator(selector)
-            expect(preview).to_be_visible(timeout=15000)
-            expect(preview).to_have_js_property("complete", True)
-            assert preview.evaluate("el => el.naturalWidth > 0")
-            print("[CHECK] Profile image preview visible and loaded", flush=True)
+
+            expect(preview).to_be_visible(
+                timeout=15000
+            )
+
+            expect(preview).to_have_js_property(
+                "complete",
+                True
+            )
+
+            assert preview.evaluate(
+                "el => el.naturalWidth > 0"
+            )
+
+            print(
+                "[CHECK] Profile image preview visible and loaded",
+                flush=True
+            )
+
         else:
-            print("[INFO] Profile file selected; preview not automatically verified", flush=True)
+
+            print(
+                "[INFO] Profile file selected; "
+                "preview not automatically verified",
+                flush=True
+            )
+
         print("[INFO] Continue to personal information")
 
     # ==========================================
     # 03 PERSONAL INFORMATION
     # ==========================================
 
-    def fill_personal(self, mobile, citizen_id, email=None):
+    def fill_personal(
+        self,
+        mobile,
+        citizen_id,
+        email=None
+    ):
 
         print("\n--- STEP 02: PERSONAL INFORMATION ---")
 
@@ -292,11 +470,9 @@ class RegisterPage:
 
         self.fill("birthDate")
 
-        # Read email from .env if configured.
-        # Otherwise use register_data.json.
-
         email = (
-            email or os.getenv("QA_EMAIL", "").strip()
+            email
+            or os.getenv("QA_EMAIL", "").strip()
             or self.data["email"]
         )
 
@@ -321,6 +497,7 @@ class RegisterPage:
         print("\n--- STEP 03: ADDRESS INFORMATION ---")
 
         self.fill("addressNo")
+
         self.fill("subdistrict")
 
         district = re.sub(
@@ -349,8 +526,6 @@ class RegisterPage:
 
         self.click_visible(suggestion.last)
 
-        # Verify subdistrict
-
         expect(
             self.field("subdistrict")
         ).to_have_value(
@@ -362,8 +537,6 @@ class RegisterPage:
         )
 
         print("[OK] Subdistrict verified")
-
-        # Verify district
 
         expect(
             self.field("district")
@@ -377,8 +550,6 @@ class RegisterPage:
 
         print("[OK] District verified")
 
-        # Verify postal code
-
         expect(
             self.field("zipCode")
         ).to_have_value(
@@ -386,8 +557,6 @@ class RegisterPage:
         )
 
         print("[OK] Postal code verified")
-
-        # Verify province
 
         expect(
             self.field("province").locator(
@@ -400,48 +569,148 @@ class RegisterPage:
         print("[OK] Province verified")
 
         self.test_current_address()
-        self.screenshot("REG-03-address-information.png")
+
+        self.screenshot(
+            "REG-03-address-information.png"
+        )
+
         print("[OK] Address completed")
 
     def test_current_address(self):
+
         print("\n--- TEST CURRENT ADDRESS ---")
-        same = self.page.get_by_role("checkbox", name="ที่อยู่เดียวกับบัตรประชาชน", exact=True)
-        different = self.page.get_by_role("checkbox", name="ที่อยู่คนละที่กับบัตรประชาชน", exact=True)
-        current = self.page.get_by_role("group", name="รายละเอียดที่อยู่ปัจจุบัน", exact=True)
+
+        same = self.page.get_by_role(
+            "checkbox",
+            name="ที่อยู่เดียวกับบัตรประชาชน",
+            exact=True
+        )
+
+        different = self.page.get_by_role(
+            "checkbox",
+            name="ที่อยู่คนละที่กับบัตรประชาชน",
+            exact=True
+        )
+
+        current = self.page.get_by_role(
+            "group",
+            name="รายละเอียดที่อยู่ปัจจุบัน",
+            exact=True
+        )
+
+        # REG-010
+
+        with self.checkpoint(
+            "REG-010",
+            "Same address selected successfully"
+        ):
+
+            self.check_visible(same)
+
+            expect(different).not_to_be_checked()
+
+            expect(current).to_be_hidden()
+
+            self.screenshot(
+                "REG-address-same.png",
+                full_page=False
+            )
+
+            print("[PASS] Same address")
+
+        # REG-011
+
+        with self.checkpoint(
+            "REG-011",
+            "Different current address entered and verified"
+        ):
+
+            self.check_visible(different)
+
+            expect(same).not_to_be_checked()
+
+            expect(current).to_be_visible(
+                timeout=15000
+            )
+
+            address = current.get_by_role(
+                "textbox"
+            ).nth(0)
+
+            subdistrict = current.get_by_placeholder(
+                "พิมพ์ชื่อตำบลอย่างน้อย 2 ตัวอักษร",
+                exact=True
+            )
+
+            district = current.get_by_role(
+                "textbox"
+            ).nth(2)
+
+            province = current.get_by_role(
+                "combobox",
+                name="Province / จังหวัด (ปัจจุบัน)",
+                exact=True
+            )
+
+            zipcode = current.get_by_role(
+                "textbox"
+            ).nth(3)
+
+            self.focus_field(address)
+
+            address.fill("88/88 ถนนสายดาว")
+
+            expect(address).to_have_value(
+                "88/88 ถนนสายดาว"
+            )
+
+            self.focus_field(subdistrict)
+
+            subdistrict.fill("ลาดยาว")
+
+            suggestion = self.page.get_by_text(
+                re.compile(r"ลาดยาว.*จตุจักร")
+            ).filter(visible=True)
+
+            expect(
+                suggestion.last
+            ).to_be_visible(timeout=15000)
+
+            self.click_visible(suggestion.last)
+
+            expect(subdistrict).to_have_value(
+                re.compile(r"^(?:แขวง)?\s*ลาดยาว$")
+            )
+
+            expect(district).to_have_value(
+                re.compile(r"^(?:เขต)?\s*จตุจักร$")
+            )
+
+            expect(
+                province.locator("option:checked")
+            ).to_contain_text("กรุงเทพมหานคร")
+
+            expect(zipcode).to_have_value("10900")
+
+            self.screenshot(
+                "REG-address-different.png"
+            )
+
+            print("[PASS] Different address")
+
+        # Switch back to same address
 
         self.check_visible(same)
-        expect(different).not_to_be_checked()
-        expect(current).to_be_hidden()
-        self.screenshot("REG-address-same.png", full_page=False)
-        print("[PASS] Same address")
 
-        self.check_visible(different)
-        expect(same).not_to_be_checked()
-        expect(current).to_be_visible(timeout=15000)
-        address = current.get_by_role("textbox").nth(0)
-        subdistrict = current.get_by_placeholder("พิมพ์ชื่อตำบลอย่างน้อย 2 ตัวอักษร", exact=True)
-        district = current.get_by_role("textbox").nth(2)
-        province = current.get_by_role("combobox", name="Province / จังหวัด (ปัจจุบัน)", exact=True)
-        zipcode = current.get_by_role("textbox").nth(3)
-        self.focus_field(address)
-        address.fill("88/88 ถนนสายดาว")
-        expect(address).to_have_value("88/88 ถนนสายดาว")
-        self.focus_field(subdistrict)
-        subdistrict.fill("ลาดยาว")
-        suggestion = self.page.get_by_text(re.compile(r"ลาดยาว.*จตุจักร")).filter(visible=True)
-        expect(suggestion.last).to_be_visible(timeout=15000)
-        self.click_visible(suggestion.last)
-        expect(subdistrict).to_have_value(re.compile(r"^(?:แขวง)?\s*ลาดยาว$"))
-        expect(district).to_have_value(re.compile(r"^(?:เขต)?\s*จตุจักร$"))
-        expect(province.locator("option:checked")).to_contain_text("กรุงเทพมหานคร")
-        expect(zipcode).to_have_value("10900")
-        self.screenshot("REG-address-different.png")
-        print("[PASS] Different address")
-
-        self.check_visible(same)
         expect(different).not_to_be_checked()
+
         expect(current).to_be_hidden()
-        self.screenshot("REG-address-switch-back.png", full_page=False)
+
+        self.screenshot(
+            "REG-address-switch-back.png",
+            full_page=False
+        )
+
         print("[PASS] Switch back to same address")
 
     # ==========================================
@@ -560,11 +829,8 @@ class RegisterPage:
 
         print("\n--- STEP 06: DOCUMENT UPLOAD ---")
 
-        files = self.page.locator(
-            'input[type="file"]:not(#avatar)'
-        )
-
         self.upload_resume()
+
         self.upload_half_body()
 
         self.screenshot(
@@ -618,6 +884,7 @@ class RegisterPage:
         )
 
         if upload_certificate:
+
             self.upload_language_certificate()
 
         self.screenshot(
@@ -722,8 +989,6 @@ class RegisterPage:
 
             expect(consent).to_be_enabled()
 
-            # Open PDPA popup
-
             if not pdpa_popup.is_visible():
 
                 if not consent.is_checked():
@@ -735,8 +1000,6 @@ class RegisterPage:
                     expect(pdpa_popup).to_be_visible(
                         timeout=15000
                     )
-
-            # Accept PDPA
 
             if pdpa_popup.is_visible():
 
@@ -782,45 +1045,155 @@ class RegisterPage:
     # COMPLETE REGISTRATION FORM
     # ==========================================
 
-    def fill_all(self, mobile, citizen_id, account_no, email=None):
+    def fill_all(
+        self,
+        mobile,
+        citizen_id,
+        account_no,
+        email=None
+    ):
 
         print("\n" + "=" * 60)
         print("START REGISTRATION AUTOMATION")
         print("=" * 60)
 
         # ======================================
-        # STEP 01: UPLOAD PROFILE IMAGE FIRST
+        # REG-001: OPEN REGISTRATION
         # ======================================
 
-        self.upload_profile()
+        with self.checkpoint(
+            "REG-001",
+            "Registration page opened successfully"
+        ):
+
+            expect(
+                self.field("firstNameTh")
+            ).to_be_visible(timeout=15000)
 
         # ======================================
-        # STEP 02: PERSONAL INFORMATION
+        # REG-003: PROFILE IMAGE
         # ======================================
 
-        self.fill_personal(
-            mobile,
-            citizen_id,
-            email=email
-        )
+        if os.getenv(
+            "QA_AVATAR_PREVIEW_SELECTOR",
+            ""
+        ).strip():
+
+            with self.checkpoint(
+                "REG-003",
+                "Profile image preview verified"
+            ):
+
+                self.upload_profile()
+
+        else:
+
+            self.upload_profile()
+
+            record_case(
+                "REG-003",
+                "SKIP",
+                "Profile preview selector not configured"
+            )
 
         # ======================================
-        # STEP 03: ADDRESS INFORMATION
+        # REG-006: PERSONAL INFORMATION
         # ======================================
 
-        self.fill_address()
+        with self.checkpoint(
+            "REG-006",
+            "Personal information matches test data; "
+            "no detected field validation errors"
+        ):
+
+            self.fill_personal(
+                mobile,
+                citizen_id,
+                email=email
+            )
+
+            self.field("lineId").press("Tab")
+
+            self.verify_fields_validation([
+                "title",
+                "firstNameTh",
+                "lastNameTh",
+                "firstNameEn",
+                "lastNameEn",
+                "nickname",
+                "citizenId",
+                "gender",
+                "birthDate",
+                "email",
+                "mobileNo",
+                "lineId"
+            ])
 
         # ======================================
-        # STEP 04: EDUCATION INFORMATION
+        # REG-009: ADDRESS INFORMATION
         # ======================================
 
-        self.fill_education()
+        with self.checkpoint(
+            "REG-009",
+            "Address information matches selected data"
+        ):
+
+            self.fill_address()
+
+            self.verify_fields_validation([
+                "addressNo",
+                "subdistrict",
+                "district",
+                "province",
+                "zipCode"
+            ])
+
+        # ======================================
+        # REG-012: EDUCATION INFORMATION
+        # ======================================
+
+        with self.checkpoint(
+            "REG-012",
+            "Education information matches test data; "
+            "no detected field validation errors"
+        ):
+
+            self.fill_education()
+
+            self.field("institutionName").press("Tab")
+
+            self.verify_fields_validation([
+                "status",
+                "level",
+                "institutionName"
+            ])
 
         # ======================================
         # STEP 05: BANK INFORMATION
         # ======================================
 
-        self.fill_bank(account_no)
+        try:
+
+            self.fill_bank(account_no)
+
+            self.verify_field_validation("accountNo")
+
+        except Exception as error:
+
+            record_case(
+                "REG-013",
+                "FAIL",
+                f"Bank validation failed: {type(error).__name__}"
+            )
+
+            raise
+
+        record_case(
+            "REG-013",
+            "SKIP",
+            "Bank input verified; server duplicate-check "
+            "completion not independently confirmed"
+        )
 
         # ======================================
         # STEP 06: DOCUMENT UPLOAD
@@ -828,11 +1201,45 @@ class RegisterPage:
 
         self.upload_documents()
 
+        record_case(
+            "REG-015",
+            "SKIP",
+            "Resume selected; upload success not independently verified"
+        )
+
+        record_case(
+            "REG-016",
+            "SKIP",
+            "Half-body photo selected; upload success not independently verified"
+        )
+
         # ======================================
-        # STEP 07: LANGUAGE AND EXPERIENCE
+        # REG-017: LANGUAGE AND EXPERIENCE
         # ======================================
 
-        self.fill_language()
+        with self.checkpoint(
+            "REG-017",
+            "Language information matches test data; "
+            "no detected field validation errors"
+        ):
+
+            self.fill_language()
+
+            self.verify_fields_validation([
+                "englishLevel",
+                "mbtiType",
+                "workExperience",
+                "languageTestName-english",
+                "languageName-english",
+                "languageScore-english"
+            ])
+
+        record_case(
+            "REG-018",
+            "SKIP",
+            "Language certificate selected; upload success "
+            "not independently verified"
+        )
 
         # ======================================
         # STEP 08: FORM VALIDATION
@@ -841,13 +1248,23 @@ class RegisterPage:
         self.validate_form()
 
         # ======================================
-        # STEP 09: PDPA CONSENT
+        # REG-021: PDPA CONSENT
         # ======================================
 
-        self.accept_pdpa()
+        with self.checkpoint(
+            "REG-021",
+            "PDPA consent accepted successfully"
+        ):
+
+            self.accept_pdpa()
+
+            expect(
+                self.page.locator("#consent")
+            ).to_be_checked()
 
         self.screenshot(
-            "registration-completed.png", full_page=True
+            "registration-completed.png",
+            full_page=True
         )
 
         print("\n" + "=" * 60)
@@ -885,7 +1302,7 @@ class RegisterPage:
         print("[OK] Submit clicked")
 
         # ======================================
-        # STEP 11: CONFIRM REGISTRATION
+        # CONFIRM REGISTRATION
         # ======================================
 
         print("\n--- STEP 11: CONFIRM REGISTRATION ---")
@@ -934,64 +1351,129 @@ class RegisterPage:
     # ==========================================
 
     def document_input(self, index):
+
         return self.page.locator(
             'input[type="file"]:not(#avatar)'
         ).nth(index)
 
     def upload_resume(self):
-        self.upload(self.document_input(0), self.data["files"]["resume"])
+
+        self.upload(
+            self.document_input(0),
+            self.data["files"]["resume"]
+        )
 
     def upload_half_body(self):
-        self.upload(self.document_input(1), self.data["files"]["halfBody"])
+
+        self.upload(
+            self.document_input(1),
+            self.data["files"]["halfBody"]
+        )
 
     def upload_language_certificate(self):
-        self.upload(self.document_input(2), self.data["files"]["languageCertificate"])
+
+        self.upload(
+            self.document_input(2),
+            self.data["files"]["languageCertificate"]
+        )
 
     def verify_upload_feedback(self, message):
-        feedback = self.page.get_by_text(message, exact=True).filter(visible=True)
-        expect(feedback).to_be_visible(timeout=15000)
+
+        feedback = self.page.get_by_text(
+            message,
+            exact=True
+        ).filter(visible=True)
+
+        expect(feedback).to_be_visible(
+            timeout=15000
+        )
+
         return feedback.inner_text()
 
-    def upload_invalid_file(self, locator, filename, mime_type, content):
+    def upload_invalid_file(
+        self,
+        locator,
+        filename,
+        mime_type,
+        content
+    ):
+
         locator.wait_for(state="attached")
+
         locator.set_input_files({
             "name": filename,
             "mimeType": mime_type,
             "buffer": content
         })
 
-    def verify_field_rejected(self, name, value, message=None):
+    def verify_field_rejected(
+        self,
+        name,
+        value,
+        message=None
+    ):
+
         field = self.field(name)
+
         self.focus_field(field)
+
         field.fill(str(value))
+
         field.press("Tab")
+
         if message:
-            return self.verify_upload_feedback(message)
-        expect(field).to_have_attribute("aria-invalid", "true")
+
+            return self.verify_upload_feedback(
+                message
+            )
+
+        expect(field).to_have_attribute(
+            "aria-invalid",
+            "true"
+        )
+
         return f"{name}: aria-invalid=true"
 
     def verify_required_field(self, name):
+
         field = self.field(name)
+
         self.focus_field(field)
+
         field.fill("")
+
         field.press("Tab")
-        assert field.evaluate("el => el.validity.valueMissing"), (
-            "Required field does not report valueMissing"
-        )
+
+        assert field.evaluate(
+            "el => el.validity.valueMissing"
+        ), "Required field does not report valueMissing"
+
         return f"{name}: required value missing"
 
     def verify_duplicate_bank(self):
+
         return self.verify_upload_feedback(
             "เลขที่บัญชีนี้ถูกใช้ลงทะเบียนแล้ว"
         )
 
     def verify_consent_unchecked(self):
-        expect(self.page.locator("#consent")).not_to_be_checked()
+
+        expect(
+            self.page.locator("#consent")
+        ).not_to_be_checked()
 
     def verify_consent_checked(self):
-        expect(self.page.locator("#consent")).to_be_checked()
+
+        expect(
+            self.page.locator("#consent")
+        ).to_be_checked()
 
     def verify_submit_disabled(self):
-        expect(self.page.get_by_role(
-            "button", name="Submit", exact=True
-        )).to_be_disabled()
+
+        expect(
+            self.page.get_by_role(
+                "button",
+                name="Submit",
+                exact=True
+            )
+        ).to_be_disabled()
