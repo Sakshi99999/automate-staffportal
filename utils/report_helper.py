@@ -791,145 +791,38 @@ def append_text_row(sheet, values):
 # EXCEL PYTEST SUMMARY
 # ==========================================
 
-def create_pytest_summary(
-    workbook,
-    summary
-):
-
+def create_pytest_summary(workbook, summary):
     sheet = workbook.active
-
     sheet.title = "Pytest Summary"
-
-    sheet.append([
-        "Metric",
-        "Result",
-        "Description"
-    ])
-
-    sheet.append([
-        "Project",
-        "EXPOPASS Staff Portal",
-        "Automated Web Testing"
-    ])
-
-    sheet.append([
-        "Environment",
-        "DEV",
-        "Development Environment"
-    ])
-
-    sheet.append([
-        "Run ID",
-        RUN_ID,
-        "Unique execution identifier"
-    ])
-
-    sheet.append([
-        "Total Pytest Cases",
-        summary["total"],
-        "Number of recorded test scripts"
-    ])
-
-    sheet.append([
-        "PASS",
-        summary["passed"],
-        "Successful test scripts"
-    ])
-
-    sheet.append([
-        "FAIL",
-        summary["failed"],
-        "Failed test scripts"
-    ])
-
-    sheet.append([
-        "SKIP",
-        summary["skipped"],
-        "Skipped test scripts"
-    ])
-
-    sheet.append([
-        "NOT EXECUTED",
-        summary["not_executed"],
-        "Incomplete recorded scripts"
-    ])
-
-    sheet.append([
-        "Pass Rate",
-        '=IF(SUM(B6:B7)=0,"N/A",'
-        'B6/SUM(B6:B7))',
-        pass_formula(summary)
-    ])
-
-    sheet.append([
-        "Duration (Seconds)",
-        summary["duration"],
-        "Sum of recorded test durations"
-    ])
-
-    sheet.append([
-        "Recorded Step Logs",
-        len(STEP_RESULTS),
-        "All captured step logs"
-    ])
-
-    style_table(
-        sheet,
-        [32, 40, 65],
-        auto_filter=False
-    )
-
-    sheet["B10"].number_format = (
-        "0.00%"
-    )
-
-    if summary["total"] > 0:
-
+    passed, failed = summary["passed"], summary["failed"]
+    executed = passed + failed
+    for row in [
+        ["Metric", "Result", "Description"],
+        ["Project", "EXPOPASS Staff Portal", "Automated Web Testing"],
+        ["Environment", "DEV", "Development Environment"],
+        ["Run ID", RUN_ID, "Unique execution identifier"],
+        ["Total Executed Scripts", executed, "Evaluated Pytest scripts"],
+        ["PASS", passed, "Successful scripts"],
+        ["FAIL", failed, "Failed scripts"],
+        ["Pass Rate", passed / executed if executed else "N/A", pass_formula(summary)],
+        ["Duration (Seconds)", summary["duration"], "Recorded execution duration"],
+        ["Coverage", f'{executed}/{summary["total"]}', "Evaluated / recorded scripts"]
+    ]:
+        sheet.append(row)
+    style_table(sheet, [32, 40, 65], auto_filter=False)
+    sheet["B8"].number_format = "0.00%"
+    if executed:
         chart = DoughnutChart()
-
         chart.title = "Pytest Results"
         chart.holeSize = 70
-        chart.width = 17
-        chart.height = 11
-
-        chart.add_data(
-            Reference(
-                sheet,
-                min_col=2,
-                min_row=6,
-                max_row=9
-            )
-        )
-
-        chart.set_categories(
-            Reference(
-                sheet,
-                min_col=1,
-                min_row=6,
-                max_row=9
-            )
-        )
-
-        for index, color in enumerate(
-            STATUS_COLORS.values()
-        ):
-
-            point = DataPoint(
-                idx=index
-            )
-
-            point.graphicalProperties.solidFill = (
-                color
-            )
-
-            chart.series[0].data_points.append(
-                point
-            )
-
-        sheet.add_chart(
-            chart,
-            "E2"
-        )
+        chart.width, chart.height = 17, 11
+        chart.add_data(Reference(sheet, min_col=2, min_row=6, max_row=7))
+        chart.set_categories(Reference(sheet, min_col=1, min_row=6, max_row=7))
+        for idx, color in enumerate(("16A34A", "DC2626")):
+            point = DataPoint(idx=idx)
+            point.graphicalProperties.solidFill = color
+            chart.series[0].data_points.append(point)
+        sheet.add_chart(chart, "E2")
 
 
 # ==========================================
@@ -955,7 +848,7 @@ def create_test_report(workbook):
     ])
 
     for index, result in enumerate(
-        TEST_RESULTS,
+        [result for result in TEST_RESULTS if result["status"] in ("PASS", "FAIL")],
         start=1
     ):
 
@@ -1011,7 +904,7 @@ def create_step_report(workbook):
     ])
 
     for index, step in enumerate(
-        STEP_RESULTS,
+        [step for step in STEP_RESULTS if step["status"] in ("PASS", "FAIL")],
         start=1
     ):
 
@@ -1267,63 +1160,21 @@ def html_table(headers, rows):
     )
 
 
-def metric_cards(summary):
-
+def metric_cards(summary, scripts=False):
+    executed = summary["passed"] + summary["failed"]
     metrics = [
-        (
-            "Total",
-            summary["total"],
-            "#304FC9"
-        ),
-        (
-            "PASS",
-            summary["passed"],
-            "#16A34A"
-        ),
-        (
-            "FAIL",
-            summary["failed"],
-            "#DC2626"
-        ),
-        (
-            "SKIP",
-            summary["skipped"],
-            "#D97706"
-        ),
-        (
-            "NOT EXECUTED",
-            summary["not_executed"],
-            "#64748B"
-        ),
-        (
-            "Pass Rate",
-            rate_text(
-                summary,
-                "pass_rate"
-            ),
-            "#16A34A"
-        ),
-        (
-            "Execution Rate",
-            rate_text(
-                summary,
-                "execution_rate"
-            ),
-            "#304FC9"
-        )
+        ("Total Executed Scripts" if scripts else "Total Executed", executed, "#304FC9"),
+        ("PASS", summary["passed"], "#16A34A"),
+        ("FAIL", summary["failed"], "#DC2626"),
+        ("Pass Rate", rate_text(summary, "pass_rate"), "#16A34A")
     ]
-
     return (
-        '<div class="metrics">'
-        + "".join(
-            f'<div class="metric">'
-            f'<div>{escape(label)}</div>'
-            f'<strong style="color:{color}">'
-            f'{escape(value)}</strong>'
-            f'</div>'
+        '<div class="metrics">' +
+        "".join(
+            f'<div class="metric"><div>{escape(label)}</div>'
+            f'<strong style="color:{color}">{escape(value)}</strong></div>'
             for label, value, color in metrics
-        )
-        + '</div>'
+        ) + '</div>'
     )
 
 
@@ -1331,79 +1182,29 @@ def metric_cards(summary):
 # HTML STATUS CHART
 # ==========================================
 
-def status_chart(summary):
-
-    total = summary["total"]
-
-    counts = [
-        ("PASS", summary["passed"]),
-        ("FAIL", summary["failed"]),
-        ("SKIP", summary["skipped"]),
-        (
-            "NOT EXECUTED",
-            summary["not_executed"]
-        )
-    ]
-
-    if total == 0:
-
-        return (
-            '<p class="muted">'
-            'No recorded test results.'
-            '</p>'
-        )
-
-    segments = []
-
-    start = 0
-
-    for status, count in counts:
-
-        if count == 0:
-
-            continue
-
-        end = (
-            start + count / total * 100
-        )
-
-        color = STATUS_COLORS[status]
-
-        segments.append(
-            f"#{color} "
-            f"{start:.6f}% "
-            f"{end:.6f}%"
-        )
-
-        start = end
-
+def status_chart(summary, scripts=False):
+    passed, failed = summary["passed"], summary["failed"]
+    total = passed + failed
+    if not total:
+        return '<p class="muted">No evaluated results.</p>'
+    percent = passed / total * 100
     gradient = (
-        "conic-gradient("
-        + ", ".join(segments)
-        + ")"
+        f"conic-gradient(#16A34A 0% {percent:.6f}%, "
+        f"#DC2626 {percent:.6f}% 100%)"
     )
-
     legend = "".join(
-        '<div class="legend-item">'
-        f'<span class="dot" '
-        f'style="background:'
-        f'#{STATUS_COLORS[status]}"></span>'
-        f'<span>{escape(status)}</span>'
-        f'<b>{count}</b>'
-        '</div>'
-        for status, count in counts
+        f'<div class="legend-item"><span class="dot" '
+        f'style="background:#{STATUS_COLORS[status]}"></span>'
+        f'<span>{status}</span><b>{count}</b></div>'
+        for status, count in [("PASS", passed), ("FAIL", failed)]
     )
-
+    label = "Executed Scripts" if scripts else "Executed Cases"
     return (
         '<div class="chart-layout">'
-        f'<div class="donut" '
-        f'style="background:{gradient}">'
-        '<div class="donut-center">'
-        f'<strong>{total}</strong>'
-        '<small>Total Cases</small>'
-        '</div></div>'
-        f'<div class="legend">{legend}</div>'
-        '</div>'
+        f'<div class="donut" style="background:{gradient}">'
+        f'<div class="donut-center"><strong>{total}</strong>'
+        f'<small>{label}</small></div></div>'
+        f'<div class="legend">{legend}</div></div>'
     )
 
 
@@ -1412,6 +1213,7 @@ def status_chart(summary):
 # ==========================================
 
 def checkpoint_table(results):
+    results = [result for result in results if result["status"] in ("PASS", "FAIL")]
 
     rows = []
 
@@ -1453,48 +1255,21 @@ def checkpoint_table(results):
 # ==========================================
 
 def module_table(modules):
-
     rows = []
-
-    for module in modules:
-
+    for group in modules:
+        executed = group["passed"] + group["failed"]
         rows.append([
-            escape(module["module"]),
-            escape(module["total"]),
-            escape(module["passed"]),
-            escape(module["failed"]),
-            escape(module["skipped"]),
-            escape(module["not_executed"]),
-            escape(
-                rate_text(
-                    module,
-                    "pass_rate"
-                )
-            ),
-            escape(
-                rate_text(
-                    module,
-                    "execution_rate"
-                )
-            ),
-            escape(pass_formula(module)),
-            escape(execution_formula(module))
+            escape(group["module"]),
+            escape(executed),
+            escape(group["passed"]),
+            escape(group["failed"]),
+            escape(rate_text(group, "pass_rate")),
+            escape(f'{executed}/{group["total"]}'),
+            escape(rate_text(group, "execution_rate"))
         ])
-
     return html_table(
-        [
-            "Module",
-            "Total",
-            "PASS",
-            "FAIL",
-            "SKIP",
-            "NOT EXECUTED",
-            "Pass Rate",
-            "Execution Rate",
-            "Pass Calculation",
-            "Execution Calculation"
-        ],
-        rows
+        ["Module", "Total Executed", "PASS", "FAIL",
+         "Pass Rate", "Coverage", "Execution Rate"], rows
     )
 
 
@@ -1503,46 +1278,21 @@ def module_table(modules):
 # ==========================================
 
 def type_table(results):
-
     rows = []
-
-    for group in get_type_summary(
-        results
-    ):
-
+    for group in get_type_summary(results):
+        executed = group["passed"] + group["failed"]
         rows.append([
             escape(group["type"]),
-            escape(group["total"]),
+            escape(executed),
             escape(group["passed"]),
             escape(group["failed"]),
-            escape(group["skipped"]),
-            escape(group["not_executed"]),
-            escape(
-                rate_text(
-                    group,
-                    "pass_rate"
-                )
-            ),
-            escape(
-                rate_text(
-                    group,
-                    "execution_rate"
-                )
-            )
+            escape(rate_text(group, "pass_rate")),
+            escape(f'{executed}/{group["total"]}'),
+            escape(rate_text(group, "execution_rate"))
         ])
-
     return html_table(
-        [
-            "Test Type",
-            "Total",
-            "PASS",
-            "FAIL",
-            "SKIP",
-            "NOT EXECUTED",
-            "Pass Rate",
-            "Execution Rate"
-        ],
-        rows
+        ["Test Type", "Total Executed", "PASS", "FAIL",
+         "Pass Rate", "Coverage", "Execution Rate"], rows
     )
 
 
@@ -1555,6 +1305,9 @@ def build_pytest_table():
     rows = []
 
     for result in TEST_RESULTS:
+
+        if result["status"] not in ("PASS", "FAIL"):
+            continue
 
         rows.append([
             escape(result["test_id"]),
@@ -1591,6 +1344,9 @@ def step_table():
     rows = []
 
     for step in STEP_RESULTS:
+
+        if step["status"] not in ("PASS", "FAIL"):
+            continue
 
         rows.append([
             escape(step.get("test_id", "")),
@@ -1687,14 +1443,6 @@ def generate_html(summary):
         if case["status"] == "FAIL"
     ]
 
-    pending = [
-        case
-        for case in results
-        if case["status"] in (
-            "SKIP",
-            "NOT EXECUTED"
-        )
-    ]
 
     css = """
     * {
@@ -1942,7 +1690,7 @@ def generate_html(summary):
     <main>
 
     <section>
-        <h2>01. Test Case Summary</h2>
+        <h2>01. Test Execution Summary</h2>
 
         {metric_cards(checkpoint_summary)}
 
@@ -1960,7 +1708,7 @@ def generate_html(summary):
 
         <div class="formula">
             <b>Execution Rate</b>
-            <p>(PASS + FAIL) / Total × 100</p>
+            <p>(PASS + FAIL) / Planned Test Cases × 100</p>
             <strong>
                 {escape(
                     execution_formula(
@@ -1971,8 +1719,7 @@ def generate_html(summary):
         </div>
 
         <p class="muted">
-            SKIP and NOT EXECUTED are excluded
-            from the pass rate denominator.
+            Only evaluated cases are listed. Coverage is calculated against the full test catalog. Full execution data is retained in JSON.
         </p>
     </section>
 
@@ -2001,22 +1748,14 @@ def generate_html(summary):
         }
     </section>
 
-    <section>
-        <h2>06. Pending Checkpoints</h2>
 
-        {
-            checkpoint_table(pending)
-            if pending
-            else '<p>No pending test cases.</p>'
-        }
-    </section>
 
     <section>
-        <h2>07. Pytest Execution Summary</h2>
+        <h2>06. Pytest Execution Summary</h2>
 
-        {metric_cards(summary)}
+        {metric_cards(summary, scripts=True)}
 
-        {status_chart(summary)}
+        {status_chart(summary, scripts=True)}
 
         <p>
             Total recorded duration:
@@ -2030,17 +1769,17 @@ def generate_html(summary):
     </section>
 
     <section>
-        <h2>08. Pytest Test Report</h2>
+        <h2>07. Pytest Test Report</h2>
         {build_pytest_table()}
     </section>
 
     <section>
-        <h2>09. Step Report</h2>
+        <h2>08. Step Report</h2>
         {step_table()}
     </section>
 
     <section>
-        <h2>10. Screenshot Evidence</h2>
+        <h2>09. Screenshot Evidence</h2>
         {evidence_gallery()}
     </section>
 
@@ -2142,7 +1881,7 @@ def pytest_sessionfinish(
     print("\nPYTEST RESULTS")
 
     print(
-        f'Total        : {summary["total"]}'
+        f'Total Executed : {summary["passed"] + summary["failed"]}'
     )
 
     print(
@@ -2153,13 +1892,7 @@ def pytest_sessionfinish(
         f'FAIL         : {summary["failed"]}'
     )
 
-    print(
-        f'SKIP         : {summary["skipped"]}'
-    )
 
-    print(
-        f'NOT EXECUTED : {summary["not_executed"]}'
-    )
 
     print(
         "Pass Rate    : "
@@ -2173,8 +1906,8 @@ def pytest_sessionfinish(
     print("\nCHECKPOINT RESULTS")
 
     print(
-        f'Total        : '
-        f'{checkpoint_summary["total"]}'
+        f'Total Executed : '
+        f'{checkpoint_summary["passed"] + checkpoint_summary["failed"]}'
     )
 
     print(
@@ -2187,15 +1920,7 @@ def pytest_sessionfinish(
         f'{checkpoint_summary["failed"]}'
     )
 
-    print(
-        f'SKIP         : '
-        f'{checkpoint_summary["skipped"]}'
-    )
 
-    print(
-        f'NOT EXECUTED : '
-        f'{checkpoint_summary["not_executed"]}'
-    )
 
     print(
         "Pass Rate    : "

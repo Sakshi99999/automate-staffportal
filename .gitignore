@@ -28,3 +28,11 @@ test_data/
 # Temporary Files
 *.log
 *.tmp
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+reports/
+screenshots/
+*.pyc
+*.bak

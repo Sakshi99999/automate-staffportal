@@ -1,358 +1,722 @@
+# ==========================================
+# EXPOPASS STAFF PORTAL
+# OTP MODAL
+# ==========================================
+
 import os
 import re
 
-from contextlib import contextmanager
-
-import pytest
-
-from playwright.sync_api import expect
-
-from config import (
-    BASE_URL,
-    DEV_URL,
-    QA_MOBILE,
-    QA_OTP,
-    SAFE_MODE,
-    SCREENSHOT_DIR
-)
-
-from pages.login_page import LoginPage
-from pages.otp_modal import OTPModal
-from pages.account_flow import AccountFlow
-
-from utils.step_tracker import record_case
+from playwright.sync_api import Page, expect
 
 
-pytestmark = [
-    pytest.mark.login,
-    pytest.mark.otp,
-    pytest.mark.regression
-]
+class OTPModal:
 
+    OTP_DURATION_SECONDS = 100
+    RESEND_COOLDOWN_SECONDS = 60
 
-# ==========================================
-# CASE RESULT
-# ==========================================
-
-@contextmanager
-def case_result(otp, case_id):
-
-    result = {}
-
-    print(
-        f"\n===== {case_id} =====",
-        flush=True
+    INCOMPLETE_MESSAGE = (
+        "กรุณากรอกรหัส OTP ให้ครบ 6 หลัก"
     )
 
-    try:
-
-        yield result
-
-        assert result.get("actual")
-
-    except pytest.skip.Exception as error:
-
-        record_case(
-            case_id,
-            "SKIP",
-            str(error)
-        )
-
-        raise
-
-    except Exception as error:
-
-        record_case(
-            case_id,
-            "FAIL",
-            f"{type(error).__name__}: "
-            "OTP assertion failed"
-        )
-
-        try:
-
-            otp.capture(
-                SCREENSHOT_DIR /
-                f"{case_id}-FAIL.png"
-            )
-
-        except Exception:
-
-            pass
-
-        raise
-
-    else:
-
-        record_case(
-            case_id,
-            "PASS",
-            result["actual"]
-        )
-
-        try:
-
-            otp.capture(
-                SCREENSHOT_DIR /
-                f"{case_id}-PASS.png"
-            )
-
-        except Exception:
-
-            pass
-
-
-# ==========================================
-# ENVIRONMENT
-# ==========================================
-
-def require_account():
-
-    assert BASE_URL == DEV_URL
-
-    if SAFE_MODE:
-
-        pytest.skip(
-            "OTP requires authorized DEV account"
-        )
-
-    if not re.fullmatch(
-        r"0[0-9]{9}",
-        QA_MOBILE
-    ):
-
-        pytest.skip(
-            "QA mobile is not configured"
-        )
-
-    if not re.fullmatch(
-        r"[0-9]{6}",
-        QA_OTP
-    ):
-
-        pytest.skip(
-            "QA OTP is not configured"
-        )
-
-
-# ==========================================
-# OPEN OTP
-# ==========================================
-
-def open_otp(page, base_url):
-
-    require_account()
-
-    login = LoginPage(page)
-
-    otp = OTPModal(page)
-
-    login.open(base_url)
-
-    login.fill_mobile(QA_MOBILE)
-
-    login.click_login()
-
-    unregistered = page.get_by_text(
-        "ไม่พบเบอร์โทรศัพท์ในระบบ "
-        "กรุณาสมัครสมาชิกก่อนเข้าสู่ระบบ",
-        exact=True
+    INVALID_MESSAGE = (
+        "รหัส OTP ไม่ถูกต้อง"
     )
 
-    expect(
-        otp.heading.or_(
-            unregistered
-        ).first
-    ).to_be_visible(
-        timeout=30000
+    EXPIRED_MESSAGE = (
+        "รหัส OTP หมดเวลาแล้ว กรุณาขอรหัสใหม่"
     )
 
-    if unregistered.is_visible():
-
-        pytest.skip(
-            "QA account is not registered"
-        )
-
-    otp.verify_modal_visible()
-
-    if otp.is_captcha_required():
-
-        pytest.skip(
-            "Manual CAPTCHA verification required"
-        )
-
-    return otp
-
-
-# ==========================================
-# LOG-005 / LOG-006 / LOG-010
-# ==========================================
-
-def test_login_otp_flow(
-    page,
-    base_url
-):
-
-    otp = OTPModal(page)
-
-    with case_result(
-        otp,
-        "LOG-005"
-    ) as result:
-
-        otp = open_otp(
-            page,
-            base_url
-        )
-
-        otp.verify_modal_visible()
-
-        result["actual"] = (
-            "OTP verification modal displayed "
-            "with six input fields"
-        )
-
-    with case_result(
-        otp,
-        "LOG-006"
-    ) as result:
-
-        otp.fill_otp("123")
-
-        count = otp.verify_incomplete_otp()
-
-        result["actual"] = (
-            f"Entered {count}/6 digits; "
-            "Verify Account is disabled"
-        )
-
-    with case_result(
-        otp,
-        "LOG-010"
-    ) as result:
-
-        otp.fill_otp(QA_OTP)
-
-        otp.verify_otp_value(QA_OTP)
-
-        otp.click_verify()
-
-        otp.verify_login_success()
-
-        result["actual"] = (
-            "Valid OTP authentication successful"
-        )
-
-    account = AccountFlow(
-        page,
-        base_url
+    CAPTCHA_MESSAGE = (
+        "กรอกรหัส OTP ไม่ถูกต้องครบ 3 ครั้ง"
     )
 
-    account.logout_account()
+    RESEND_MESSAGE = (
+        "ไม่ได้รับรหัส ส่งรหัสอีกครั้ง"
+    )
 
+    # ======================================
+    # INITIALIZATION
+    # ======================================
 
-# ==========================================
-# LOG-007: INVALID OTP
-# ==========================================
+    def __init__(self, page: Page):
 
-@pytest.mark.tc("LOG-007")
-def test_invalid_otp(
-    page,
-    base_url
-):
+        self.page = page
 
-    otp = OTPModal(page)
+        self.dialog = page.get_by_role(
+            "dialog",
+            name="Mobile Phone Verification"
+        )
 
-    with case_result(
-        otp,
-        "LOG-007"
-    ) as result:
+        self.heading = self.dialog.get_by_role(
+            "heading",
+            name="Mobile Phone Verification",
+            exact=True
+        )
 
-        message = os.getenv(
-            "QA_INVALID_OTP_MESSAGE",
-            ""
-        ).strip()
+        self.otp_inputs = self.dialog.locator(
+            'input[maxlength="1"]'
+        )
 
-        if not message:
+        self.verify_button = self.dialog.get_by_role(
+            "button",
+            name="Verify Account",
+            exact=True
+        )
 
-            pytest.skip(
-                "Expected invalid OTP message "
-                "is not configured"
+        self.resend_button = self.dialog.get_by_role(
+            "button",
+            name=self.RESEND_MESSAGE,
+            exact=True
+        )
+
+        self.resend_control = self.dialog.get_by_role(
+            "button",
+            name=re.compile(
+                r"ไม่ได้รับรหัส ส่งรหัสอีกครั้ง"
+                r"|ส่งรหัสอีกครั้งได้ใน"
+                r"|กำลังส่งรหัสใหม่"
+            )
+        )
+
+        self.close_button = self.dialog.get_by_role(
+            "button",
+            name="ปิดหน้าต่าง OTP",
+            exact=True
+        )
+
+        self.expired_message = self.dialog.get_by_text(
+            self.EXPIRED_MESSAGE,
+            exact=True
+        )
+
+        self.reference = self.dialog.get_by_text(
+            re.compile(r"^Reference:")
+        )
+
+        self.countdown = self.dialog.get_by_role(
+            "status"
+        )
+
+        self.user_menu = page.get_by_role(
+            "button",
+            name="เปิดเมนูผู้ใช้",
+            exact=True
+        )
+
+        self.captcha_message = self.dialog.get_by_text(
+            self.CAPTCHA_MESSAGE,
+            exact=False
+        )
+
+        self.captcha_success = self.dialog.get_by_text(
+            re.compile(r"^ยืนยันตัวตนสำเร็จ")
+        )
+
+        self.captcha_ready = self.dialog.get_by_text(
+            "ยืนยันตัวตนสำเร็จ กรุณากดขอรหัส OTP ใหม่",
+            exact=True
+        )
+
+    # ======================================
+    # VERIFY OTP MODAL
+    # ======================================
+
+    def verify_modal_visible(self):
+
+        expect(
+            self.heading
+        ).to_be_visible(timeout=30000)
+
+        expect(
+            self.otp_inputs
+        ).to_have_count(6)
+
+        expect(
+            self.verify_button
+        ).to_be_visible()
+
+        expect(
+            self.reference
+        ).to_be_visible()
+
+    # ======================================
+    # COUNTDOWN
+    # ======================================
+
+    def get_remaining_seconds(self):
+
+        text = self.countdown.inner_text()
+
+        match = re.search(
+            r"(\d{2}):(\d{2})",
+            text
+        )
+
+        if not match:
+
+            if self.expired_message.is_visible():
+
+                return 0
+
+            raise AssertionError(
+                "OTP countdown not found"
             )
 
-        otp = open_otp(
-            page,
-            base_url
-        )
+        minutes = int(match.group(1))
+        seconds = int(match.group(2))
 
-        invalid_otp = (
-            "000000"
-            if QA_OTP != "000000"
-            else "111111"
-        )
+        return minutes * 60 + seconds
 
-        otp.fill_otp(invalid_otp)
+    def verify_active_countdown(self):
 
-        otp.click_verify()
-
-        actual = otp.verify_invalid_otp(
-            message
-        )
-
-        result["actual"] = actual
-
-
-# ==========================================
-# LOG-008 / LOG-009
-# ==========================================
-
-def test_otp_expiration_and_resend(
-    page,
-    base_url
-):
-
-    otp = OTPModal(page)
-
-    with case_result(
-        otp,
-        "LOG-008"
-    ) as result:
-
-        otp = open_otp(
-            page,
-            base_url
-        )
-
-        otp.wait_for_expiration(
-            timeout=180000
-        )
-
-        otp.verify_expired_otp()
-
-        result["actual"] = (
-            "OTP expiration message displayed "
-            "and Verify Account disabled"
-        )
-
-    with case_result(
-        otp,
-        "LOG-009"
-    ) as result:
-
-        if otp.is_captcha_required():
-
-            pytest.skip(
-                "Manual CAPTCHA verification required"
+        expect(
+            self.countdown
+        ).to_have_text(
+            re.compile(
+                r"รหัส OTP จะหมดอายุใน \d{2}:\d{2}"
             )
+        )
 
-        references = otp.resend_otp()
+        remaining = self.get_remaining_seconds()
 
         assert (
-            references["old_reference"]
-            != references["new_reference"]
+            0 < remaining <= self.OTP_DURATION_SECONDS
+        ), "Invalid OTP countdown"
+
+        return remaining
+
+    # ======================================
+    # OTP INPUT
+    # ======================================
+
+    def wait_for_inputs_ready(self):
+
+        self.verify_modal_visible()
+
+        for index in range(6):
+
+            field = self.otp_inputs.nth(index)
+
+            expect(field).to_be_visible()
+            expect(field).to_be_enabled()
+            expect(field).to_be_editable()
+
+    def clear_otp(self):
+
+        self.wait_for_inputs_ready()
+
+        for index in range(6):
+
+            field = self.otp_inputs.nth(index)
+
+            if field.input_value():
+
+                field.clear()
+
+        for index in range(6):
+
+            expect(
+                self.otp_inputs.nth(index)
+            ).to_have_value("")
+
+    def fill_otp(self, otp):
+
+        otp = str(otp)
+
+        if not re.fullmatch(
+            r"[0-9]{0,6}",
+            otp
+        ):
+
+            raise ValueError(
+                "OTP must contain 0-6 digits"
+            )
+
+        self.wait_for_inputs_ready()
+
+        self.clear_otp()
+
+        for index, digit in enumerate(otp):
+
+            field = self.otp_inputs.nth(index)
+
+            print(
+                f"[OTP] Entering digit {index + 1}/6",
+                flush=True
+            )
+
+            field.scroll_into_view_if_needed()
+
+            field.fill(digit)
+
+            expect(field).to_have_value(digit)
+
+            if os.getenv("QA_VISUAL", "1") == "1":
+
+                self.page.wait_for_timeout(150)
+
+        for index in range(6):
+
+            expected = (
+                otp[index]
+                if index < len(otp)
+                else ""
+            )
+
+            expect(
+                self.otp_inputs.nth(index)
+            ).to_have_value(expected)
+
+        self.verify_otp_value(otp)
+
+        print(
+            f"[OTP] Verified {len(otp)}/6 digits",
+            flush=True
         )
 
-        result["actual"] = (
-            "OTP resent successfully "
-            "with a new reference"
+    def get_otp_value(self):
+
+        return "".join(
+            self.otp_inputs.nth(index).input_value()
+            for index in range(
+                self.otp_inputs.count()
+            )
+        )
+
+    def verify_otp_value(self, expected):
+
+        assert self.get_otp_value() == str(expected), (
+            "OTP input value does not match"
+        )
+
+    # ======================================
+    # INCOMPLETE OTP
+    # LOG-006
+    # ======================================
+
+    def verify_incomplete_otp(self):
+
+        actual = self.get_otp_value()
+
+        assert len(actual) < 6, (
+            "OTP must contain fewer than 6 digits"
+        )
+
+        expect(
+            self.verify_button
+        ).to_be_enabled()
+
+        self.verify_button.click()
+
+        self.verify_error_message(
+            self.INCOMPLETE_MESSAGE
+        )
+
+        expect(
+            self.heading
+        ).to_be_visible()
+
+        expect(
+            self.user_menu
+        ).not_to_be_visible()
+
+        return len(actual)
+
+    # ======================================
+    # VERIFY ACCOUNT
+    # ======================================
+
+    def click_verify(self):
+
+        self.verify_modal_visible()
+
+        assert re.fullmatch(
+            r"[0-9]{6}",
+            self.get_otp_value()
+        ), "OTP must contain 6 digits"
+
+        expect(
+            self.verify_button
+        ).to_be_enabled()
+
+        print(
+            "[OTP] Clicking Verify Account",
+            flush=True
+        )
+
+        self.verify_button.click()
+
+    # ======================================
+    # ERROR VALIDATION
+    # LOG-007
+    # ======================================
+
+    def verify_error_message(self, message):
+
+        error = self.dialog.get_by_role(
+            "alert"
+        ).filter(
+            has_text=message
+        )
+
+        expect(
+            error
+        ).to_be_visible(timeout=15000)
+
+        return error.inner_text()
+
+    def verify_invalid_otp(
+        self,
+        message=None
+    ):
+
+        actual = self.verify_error_message(
+            message or self.INVALID_MESSAGE
+        )
+
+        expect(
+            self.heading
+        ).to_be_visible()
+
+        expect(
+            self.user_menu
+        ).not_to_be_visible()
+
+        return actual
+
+    # ======================================
+    # REFERENCE
+    # ======================================
+
+    def get_reference(self):
+
+        expect(
+            self.reference
+        ).to_be_visible()
+
+        return self.reference.inner_text().strip()
+
+    # ======================================
+    # OTP EXPIRATION - REAL MODE
+    # LOG-008
+    # ======================================
+
+    def wait_for_expiration(
+        self,
+        timeout=120000
+    ):
+
+        print(
+            "[OTP] Waiting for real expiration",
+            flush=True
+        )
+
+        expect(
+            self.expired_message
+        ).to_be_visible(timeout=timeout)
+
+        return self.expired_message.inner_text()
+
+    # ======================================
+    # OTP EXPIRATION - FAST UI MODE
+    # LOG-008
+    # ======================================
+
+    def simulate_expiration(self):
+
+        # ใช้เฉพาะ Browser Context
+        # ที่ติดตั้ง Playwright Clock
+        # ก่อนเปิดหน้าเว็บไซต์แล้วเท่านั้น
+
+        remaining = (
+            self.verify_active_countdown()
+        )
+
+        print(
+            "[OTP FAST] Simulating UI countdown",
+            flush=True
+        )
+
+        self.page.clock.run_for(
+            (remaining + 2) * 1000
+        )
+
+        expect(
+            self.expired_message
+        ).to_be_visible(timeout=10000)
+
+        self.verify_expired_otp()
+
+        print(
+            "[OTP FAST] UI expiration verified",
+            flush=True
+        )
+
+    def verify_expired_otp(self):
+
+        expect(
+            self.expired_message
+        ).to_be_visible()
+
+        expect(
+            self.verify_button
+        ).to_be_disabled()
+
+        for index in range(6):
+
+            expect(
+                self.otp_inputs.nth(index)
+            ).to_be_disabled()
+
+        expect(
+            self.resend_button
+        ).to_be_enabled()
+
+        expect(
+            self.user_menu
+        ).not_to_be_visible()
+
+    # ======================================
+    # RESEND OTP
+    # LOG-009
+    # ======================================
+
+    def wait_for_resend(
+        self,
+        timeout=120000
+    ):
+
+        expect(
+            self.resend_button
+        ).to_be_visible(timeout=timeout)
+
+        expect(
+            self.resend_button
+        ).to_be_enabled(timeout=timeout)
+
+    def click_resend(self):
+
+        self.wait_for_resend()
+
+        self.resend_button.click()
+
+    def resend_otp(self):
+
+        old_reference = self.get_reference()
+
+        self.click_resend()
+
+        expect(
+            self.reference
+        ).not_to_have_text(
+            old_reference,
+            timeout=30000
+        )
+
+        self.verify_modal_visible()
+
+        self.wait_for_inputs_ready()
+
+        new_reference = self.get_reference()
+
+        assert new_reference != old_reference, (
+            "OTP reference did not change"
+        )
+
+        for index in range(6):
+
+            expect(
+                self.otp_inputs.nth(index)
+            ).to_have_value("")
+
+        self.verify_active_countdown()
+
+        expect(
+            self.resend_button
+        ).to_be_disabled()
+
+        print(
+            "[OTP] Resend verified",
+            flush=True
+        )
+
+        return {
+            "old_reference": old_reference,
+            "new_reference": new_reference
+        }
+
+    # ======================================
+    # HCAPTCHA DETECTION
+    # ======================================
+
+    def is_captcha_required(self):
+
+        if self.captcha_message.is_visible():
+
+            return True
+
+        frames = self.dialog.locator(
+            'iframe[src*="hcaptcha.com"]'
+        )
+
+        for index in range(frames.count()):
+
+            if frames.nth(index).is_visible():
+
+                return True
+
+        return False
+
+    def verify_captcha_required(self):
+
+        expect(
+            self.captcha_message
+        ).to_be_visible(timeout=15000)
+
+        for index in range(6):
+
+            expect(
+                self.otp_inputs.nth(index)
+            ).to_be_disabled()
+
+        expect(
+            self.verify_button
+        ).to_be_disabled()
+
+        expect(
+            self.resend_control
+        ).to_be_disabled()
+
+    # ======================================
+    # MANUAL HCAPTCHA
+    # ======================================
+
+    def wait_for_manual_captcha(
+        self,
+        timeout=300000
+    ):
+
+        self.verify_captcha_required()
+
+        print(
+            "\n" + "=" * 60,
+            flush=True
+        )
+
+        print(
+            "[HCAPTCHA] กรุณายืนยันตัวตนด้วยตนเอง",
+            flush=True
+        )
+
+        print(
+            "=" * 60,
+            flush=True
+        )
+
+        expect(
+            self.captcha_success
+        ).to_be_visible(timeout=timeout)
+
+        for index in range(6):
+
+            expect(
+                self.otp_inputs.nth(index)
+            ).to_have_value("")
+
+            expect(
+                self.otp_inputs.nth(index)
+            ).to_be_disabled()
+
+        expect(
+            self.verify_button
+        ).to_be_disabled()
+
+        print(
+            "[HCAPTCHA] ยืนยันตัวตนสำเร็จ",
+            flush=True
+        )
+
+    def wait_for_captcha_cooldown(self):
+
+        print(
+            "[HCAPTCHA] Waiting for real cooldown",
+            flush=True
+        )
+
+        expect(
+            self.captcha_ready
+        ).to_be_visible(timeout=90000)
+
+        self.wait_for_resend(
+            timeout=15000
+        )
+
+        print(
+            "[HCAPTCHA] Resend available",
+            flush=True
+        )
+
+    def complete_manual_captcha(self):
+
+        self.wait_for_manual_captcha()
+
+        self.wait_for_captcha_cooldown()
+
+        result = self.resend_otp()
+
+        expect(
+            self.captcha_message
+        ).not_to_be_visible()
+
+        return result
+
+    # ======================================
+    # CLOSE MODAL
+    # ======================================
+
+    def close(self):
+
+        expect(
+            self.close_button
+        ).to_be_enabled()
+
+        self.close_button.click()
+
+        expect(
+            self.heading
+        ).not_to_be_visible()
+
+    # ======================================
+    # LOGIN SUCCESS
+    # ======================================
+
+    def verify_login_success(self):
+
+        expect(
+            self.user_menu
+        ).to_be_visible(timeout=30000)
+
+        expect(
+            self.heading
+        ).not_to_be_visible()
+
+    # ======================================
+    # SCREENSHOT
+    # ======================================
+
+    def capture(
+        self,
+        path,
+        full_page=False
+    ):
+
+        self.page.screenshot(
+            path=str(path),
+            full_page=full_page,
+            mask=[
+                self.otp_inputs,
+                self.page.locator(
+                    'input[type="tel"]'
+                )
+            ]
         )

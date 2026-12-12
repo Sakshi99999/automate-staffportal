@@ -1,12 +1,17 @@
-# ==========================================
-# EXPOPASS STAFF PORTAL
-# LOGIN PAGE
-# ==========================================
+import re
 
 from playwright.sync_api import Page, expect
 
 
 class LoginPage:
+
+    INVALID_LENGTH_MESSAGE = (
+        "กรุณากรอกเบอร์โทรศัพท์ให้ครบ 10 หลัก"
+    )
+
+    REPEATED_DIGITS_MESSAGE = (
+        "กรุณากรอกเลขเบอร์โทรศัพท์"
+    )
 
     def __init__(self, page: Page):
 
@@ -63,10 +68,6 @@ class LoginPage:
         )
 
         self.verify_login_page()
-
-    # ======================================
-    # VERIFY LOGIN PAGE
-    # ======================================
 
     def verify_login_page(self):
 
@@ -126,6 +127,10 @@ class LoginPage:
 
         self.login_button.scroll_into_view_if_needed()
 
+        expect(
+            self.login_button
+        ).to_be_enabled()
+
         self.login_button.click()
 
     def request_otp(self, mobile):
@@ -147,9 +152,7 @@ class LoginPage:
             exact=True
         )
 
-        expect(
-            error
-        ).to_be_visible(
+        expect(error).to_be_visible(
             timeout=10000
         )
 
@@ -174,6 +177,120 @@ class LoginPage:
         ).not_to_be_visible()
 
         return actual_message
+
+    def get_native_validation(self):
+
+        return self.mobile_input.evaluate(
+            """el => el.validationMessage || ''"""
+        )
+
+    def get_field_validation(self):
+
+        return self.mobile_input.evaluate(
+            """el => {
+                return {
+                    valid: el.validity.valid,
+                    message: el.validationMessage,
+                    ariaInvalid:
+                        el.getAttribute('aria-invalid')
+                };
+            }"""
+        )
+
+    def verify_invalid_mobile(
+        self,
+        mobile,
+        expected_message=""
+    ):
+
+        self.clear_mobile()
+
+        if mobile:
+
+            self.fill_mobile(mobile)
+
+        actual = self.get_mobile_value()
+
+        normalized = re.sub(
+            r"[\s-]",
+            "",
+            actual
+        )
+
+        repeated = bool(
+            re.fullmatch(
+                r"([0-9])\1{9}",
+                normalized
+            )
+        )
+
+        valid_format = bool(
+            re.fullmatch(
+                r"0[0-9]{9}",
+                normalized
+            )
+        )
+
+        assert repeated or not valid_format, (
+            "Test data unexpectedly became valid"
+        )
+
+        message = expected_message or (
+            self.REPEATED_DIGITS_MESSAGE
+            if repeated
+            else self.INVALID_LENGTH_MESSAGE
+        )
+
+        self.click_login()
+
+        return self.verify_login_rejected(
+            message
+        )
+
+    # ======================================
+    # LOG-002
+    # ======================================
+
+    def verify_empty_mobile(
+        self,
+        expected_message=""
+    ):
+
+        return self.verify_invalid_mobile(
+            "",
+            expected_message
+            or self.INVALID_LENGTH_MESSAGE
+        )
+
+    # ======================================
+    # LOG-003
+    # ======================================
+
+    def verify_incomplete_mobile(
+        self,
+        expected_message=""
+    ):
+
+        return self.verify_invalid_mobile(
+            "09999",
+            expected_message
+            or self.INVALID_LENGTH_MESSAGE
+        )
+
+    # ======================================
+    # LOG-004
+    # ======================================
+
+    def verify_invalid_mobile_format(
+        self,
+        expected_message=""
+    ):
+
+        return self.verify_invalid_mobile(
+            "abcdefghij",
+            expected_message
+            or self.INVALID_LENGTH_MESSAGE
+        )
 
     # ======================================
     # OTP VERIFICATION
@@ -267,9 +384,19 @@ class LoginPage:
     # SCREENSHOT EVIDENCE
     # ======================================
 
-    def capture(self, path, full_page=False):
+    def capture(
+        self,
+        path,
+        full_page=False
+    ):
 
         self.page.screenshot(
             path=str(path),
-            full_page=full_page
+            full_page=full_page,
+            mask=[
+                self.mobile_input,
+                self.page.locator(
+                    'input[maxlength="1"]'
+                )
+            ]
         )

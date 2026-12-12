@@ -260,189 +260,37 @@ def create_sheet(
 # TEST CASE SUMMARY
 # ==========================================
 
-def create_checkpoint_summary(
-    workbook,
-    summary,
-    step_results
-):
-
-    sheet = create_sheet(
-        workbook,
-        "Checkpoint Summary",
-        0
-    )
-
-    sheet.append([
-        "Metric",
-        "Result",
-        "Calculation / Description"
-    ])
-
-    sheet.append([
-        "Total Test Cases",
-        summary["total"],
-        "PASS + FAIL + SKIP + NOT EXECUTED"
-    ])
-
-    sheet.append([
-        "PASS",
-        summary["passed"],
-        "ผ่านการทดสอบ"
-    ])
-
-    sheet.append([
-        "FAIL",
-        summary["failed"],
-        "ไม่ผ่านการทดสอบ"
-    ])
-
-    sheet.append([
-        "SKIP",
-        summary["skipped"],
-        "ข้ามการทดสอบเนื่องจากเงื่อนไข"
-    ])
-
-    sheet.append([
-        "NOT EXECUTED",
-        summary["not_executed"],
-        "ยังไม่ได้ดำเนินการหรือไม่มีผลยืนยัน"
-    ])
-
-    sheet.append([
-        "Executed",
-        "=SUM(B3:B4)",
-        (
-            f'{summary["passed"]} + '
-            f'{summary["failed"]} = '
-            f'{summary["executed"]}'
-        )
-    ])
-
-    sheet.append([
-        "Pass Rate",
-        '=IF(B7=0,"N/A",B3/B7)',
-        pass_formula(summary)
-    ])
-
-    sheet.append([
-        "Execution Rate",
-        '=IF(B2=0,"N/A",B7/B2)',
-        execution_formula(summary)
-    ])
-
-    sheet.append([
-        "Recorded Step Logs",
-        len(step_results),
-        "จำนวน Log ที่ได้รับจากการทดสอบ"
-    ])
-
-    sheet.append([
-        "Pass Rate Definition",
-        "PASS / Executed",
-        "ไม่นำ SKIP และ NOT EXECUTED มาคำนวณ"
-    ])
-
-    sheet.append([
-        "Execution Rate Definition",
-        "Executed / Total",
-        "Executed = PASS + FAIL"
-    ])
-
-    style_table(
-        sheet,
-        [32, 25, 75],
-        row_height=38,
-        auto_filter=False
-    )
-
+def create_checkpoint_summary(workbook, summary, step_results):
+    sheet = create_sheet(workbook, "Checkpoint Summary", 0)
+    passed, failed, planned = summary["passed"], summary["failed"], summary["total"]
+    executed = passed + failed
+    for row in [
+        ["Metric", "Result", "Calculation / Description"],
+        ["Total Executed", executed, "PASS + FAIL"],
+        ["PASS", passed, "ผ่านการทดสอบ"],
+        ["FAIL", failed, "ไม่ผ่านการทดสอบ"],
+        ["Pass Rate", passed / executed if executed else "N/A", pass_formula(summary)],
+        ["Planned Test Cases", planned, "จำนวน Test Case ใน Catalog"],
+        ["Coverage", f"{executed}/{planned}", "Evaluated / Planned"],
+        ["Execution Rate", executed / planned if planned else "N/A", execution_formula(summary)],
+        ["Report Scope", "PASS / FAIL", "Full execution data is retained in JSON"]
+    ]:
+        sheet.append(row)
+    style_table(sheet, [32, 26, 80], auto_filter=False)
+    sheet["B5"].number_format = "0.00%"
     sheet["B8"].number_format = "0.00%"
-    sheet["B9"].number_format = "0.00%"
-
-    # Highlight key metrics.
-
-    for row in (2, 7, 8, 9):
-
-        sheet.cell(row, 2).fill = PatternFill(
-            "solid",
-            fgColor=LIGHT_BLUE
-        )
-
-        sheet.cell(row, 2).font = Font(
-            name="Tahoma",
-            size=15,
-            bold=True,
-            color=BLUE
-        )
-
-    # Status colors.
-
-    for row, status in enumerate(
-        COLORS,
-        start=3
-    ):
-
-        sheet.cell(row, 2).fill = PatternFill(
-            "solid",
-            fgColor=FILLS[status]
-        )
-
-        sheet.cell(row, 2).font = Font(
-            name="Tahoma",
-            size=15,
-            bold=True,
-            color=COLORS[status]
-        )
-
-    # Doughnut chart.
-
-    if summary["total"] > 0:
-
+    if executed:
         chart = DoughnutChart()
-
-        chart.title = "Test Case Results"
+        chart.title = "Test Execution Results"
         chart.holeSize = 70
-        chart.width = 17
-        chart.height = 11
-
-        chart.add_data(
-            Reference(
-                sheet,
-                min_col=2,
-                min_row=3,
-                max_row=6
-            )
-        )
-
-        chart.set_categories(
-            Reference(
-                sheet,
-                min_col=1,
-                min_row=3,
-                max_row=6
-            )
-        )
-
-        for index, color in enumerate(
-            COLORS.values()
-        ):
-
-            point = DataPoint(
-                idx=index
-            )
-
-            point.graphicalProperties.solidFill = (
-                color
-            )
-
-            chart.series[0].data_points.append(
-                point
-            )
-
-        sheet.add_chart(
-            chart,
-            "E2"
-        )
-
+        chart.width, chart.height = 17, 11
+        chart.add_data(Reference(sheet, min_col=2, min_row=3, max_row=4))
+        chart.set_categories(Reference(sheet, min_col=1, min_row=3, max_row=4))
+        for idx, color in enumerate(("16A34A", "DC2626")):
+            point = DataPoint(idx=idx)
+            point.graphicalProperties.solidFill = color
+            chart.series[0].data_points.append(point)
+        sheet.add_chart(chart, "E2")
     return sheet
 
 
@@ -450,320 +298,52 @@ def create_checkpoint_summary(
 # MODULE SUMMARY
 # ==========================================
 
-def create_module_summary(
-    workbook,
-    modules
-):
-
-    sheet = create_sheet(
-        workbook,
-        "Module Summary",
-        1
-    )
-
-    sheet.append([
-        "Module",
-        "Total",
-        "PASS",
-        "FAIL",
-        "SKIP",
-        "NOT EXECUTED",
-        "Executed",
-        "Pass Rate",
-        "Pass Rate Calculation",
-        "Execution Rate",
-        "Execution Rate Calculation"
-    ])
-
-    for module in modules:
-
-        row = sheet.max_row + 1
-
-        sheet.append([
-            module["module"],
-            module["total"],
-            module["passed"],
-            module["failed"],
-            module["skipped"],
-            module["not_executed"],
-
-            f"=SUM(C{row}:D{row})",
-
-            f'=IF(G{row}=0,"N/A",'
-            f'C{row}/G{row})',
-
-            pass_formula(module),
-
-            f'=IF(B{row}=0,"N/A",'
-            f'G{row}/B{row})',
-
-            execution_formula(module)
-        ])
-
-        sheet.cell(
-            row,
-            8
-        ).number_format = "0.00%"
-
-        sheet.cell(
-            row,
-            10
-        ).number_format = "0.00%"
-
-    style_table(
-        sheet,
-        [
-            35, 12, 12, 12,
-            12, 20, 14, 16,
-            55, 18, 55
-        ],
-        row_height=52
-    )
-
-    # Module status colors.
-
-    for row in range(
-        2,
-        sheet.max_row + 1
-    ):
-
-        for column, status in enumerate(
-            COLORS,
-            start=3
-        ):
-
-            cell = sheet.cell(
-                row,
-                column
-            )
-
-            cell.fill = PatternFill(
-                "solid",
-                fgColor=FILLS[status]
-            )
-
-            cell.font = Font(
-                name="Tahoma",
-                bold=True,
-                color=COLORS[status]
-            )
-
-    # Stacked module chart.
-
-    if modules:
-
-        chart = BarChart()
-
-        chart.type = "bar"
-        chart.grouping = "stacked"
-        chart.overlap = 100
-
-        chart.title = (
-            "Test Results by Module"
-        )
-
-        chart.x_axis.title = (
-            "Number of Test Cases"
-        )
-
-        chart.y_axis.title = "Module"
-
-        chart.width = 27
-        chart.height = 12
-
-        chart.add_data(
-            Reference(
-                sheet,
-                min_col=3,
-                max_col=6,
-                min_row=1,
-                max_row=sheet.max_row
-            ),
-            titles_from_data=True
-        )
-
-        chart.set_categories(
-            Reference(
-                sheet,
-                min_col=1,
-                min_row=2,
-                max_row=sheet.max_row
-            )
-        )
-
-        for series, color in zip(
-            chart.series,
-            COLORS.values()
-        ):
-
-            series.graphicalProperties.solidFill = (
-                color
-            )
-
-        sheet.add_chart(
-            chart,
-            f"A{sheet.max_row + 3}"
-        )
-
-    return sheet
+def create_module_summary(workbook, modules):
+    return create_group_summary(workbook, "Module Summary", "Module", modules, "module", 1)
 
 
 # ==========================================
 # TEST TYPE SUMMARY
 # ==========================================
 
-def create_test_type_summary(
-    workbook,
-    results
-):
-
-    sheet = create_sheet(
-        workbook,
-        "Test Type Summary",
-        2
-    )
-
-    sheet.append([
-        "Test Type",
-        "Total",
-        "PASS",
-        "FAIL",
-        "SKIP",
-        "NOT EXECUTED",
-        "Executed",
-        "Pass Rate",
-        "Execution Rate"
-    ])
-
+def create_test_type_summary(workbook, results):
     groups = {}
+    for result in results:
+        groups.setdefault(result.get("type", "Unknown"), []).append(result)
+    summaries = [{"type": name, **summarize_cases(cases)} for name, cases in groups.items()]
+    return create_group_summary(workbook, "Test Type Summary", "Test Type", summaries, "type", 2)
 
-    for case in results:
 
-        test_type = str(
-            case.get("type", "Unknown")
-        ).strip()
-
-        normalized = test_type.lower()
-
-        if normalized.startswith("positive"):
-
-            test_type = "Positive Testing"
-
-        elif normalized.startswith("negative"):
-
-            test_type = "Negative Testing"
-
-        groups.setdefault(
-            test_type,
-            []
-        ).append(case)
-
-    ordered_types = [
-        name
-        for name in (
-            "Positive Testing",
-            "Negative Testing"
-        )
-        if name in groups
-    ]
-
-    ordered_types.extend(
-        name
-        for name in groups
-        if name not in ordered_types
-    )
-
-    for test_type in ordered_types:
-
-        cases = groups[test_type]
-
-        summary = summarize_cases(
-            cases
-        )
-
-        row = sheet.max_row + 1
-
+def create_group_summary(workbook, title, label, summaries, key, index):
+    sheet = create_sheet(workbook, title, index)
+    sheet.append([label, "Total Executed", "PASS", "FAIL", "Pass Rate",
+                  "Coverage", "Execution Rate"])
+    for group in summaries:
+        passed, failed, planned = group["passed"], group["failed"], group["total"]
+        executed = passed + failed
         sheet.append([
-            test_type,
-            summary["total"],
-            summary["passed"],
-            summary["failed"],
-            summary["skipped"],
-            summary["not_executed"],
-
-            f"=SUM(C{row}:D{row})",
-
-            f'=IF(G{row}=0,"N/A",'
-            f'C{row}/G{row})',
-
-            f'=IF(B{row}=0,"N/A",'
-            f'G{row}/B{row})'
+            group[key], executed, passed, failed,
+            passed / executed if executed else "N/A",
+            f"{executed}/{planned}",
+            executed / planned if planned else "N/A"
         ])
-
-        sheet.cell(
-            row,
-            8
-        ).number_format = "0.00%"
-
-        sheet.cell(
-            row,
-            9
-        ).number_format = "0.00%"
-
-    style_table(
-        sheet,
-        [
-            28, 12, 12, 12,
-            12, 20, 14, 16, 18
-        ]
-    )
-
-    # Test type distribution chart.
-
-    if groups:
-
+        row = sheet.max_row
+        sheet.cell(row, 5).number_format = "0.00%"
+        sheet.cell(row, 7).number_format = "0.00%"
+    style_table(sheet, [36, 20, 14, 14, 18, 18, 20])
+    if sheet.max_row > 1:
         chart = BarChart()
-
         chart.type = "col"
-        chart.title = "Test Case Distribution"
-
-        chart.y_axis.title = (
-            "Number of Test Cases"
-        )
-
-        chart.width = 18
-        chart.height = 11
-
-        chart.add_data(
-            Reference(
-                sheet,
-                min_col=2,
-                min_row=1,
-                max_row=sheet.max_row
-            ),
-            titles_from_data=True
-        )
-
-        chart.set_categories(
-            Reference(
-                sheet,
-                min_col=1,
-                min_row=2,
-                max_row=sheet.max_row
-            )
-        )
-
-        chart.series[
-            0
-        ].graphicalProperties.solidFill = BLUE
-
-        chart.legend = None
-
-        sheet.add_chart(
-            chart,
-            "A6"
-        )
-
+        chart.title = "Evaluated Test Results"
+        chart.y_axis.title = "Test Cases"
+        chart.width, chart.height = 18, 11
+        chart.add_data(Reference(sheet, min_col=3, max_col=4,
+                                 min_row=1, max_row=sheet.max_row),
+                       titles_from_data=True)
+        chart.set_categories(Reference(sheet, min_col=1, min_row=2, max_row=sheet.max_row))
+        for series, color in zip(chart.series, ("16A34A", "DC2626")):
+            series.graphicalProperties.solidFill = color
+        sheet.add_chart(chart, "A" + str(sheet.max_row + 3))
     return sheet
 
 
@@ -952,147 +532,25 @@ def create_failed_checkpoints(
 # PENDING TEST CASES
 # ==========================================
 
-def create_pending_checkpoints(
-    workbook,
-    results
-):
-
-    sheet = create_sheet(
-        workbook,
-        "Pending Checkpoints"
-    )
-
-    sheet.append(
-        REPORT_HEADERS
-    )
-
-    pending_cases = [
-        case
-        for case in results
-        if case["status"] in (
-            "SKIP",
-            "NOT EXECUTED"
-        )
-    ]
-
-    for index, result in enumerate(
-        pending_cases,
-        start=1
-    ):
-
-        append_case(
-            sheet,
-            index,
-            result
-        )
-
-    style_table(
-        sheet,
-        REPORT_WIDTHS,
-        row_height=65
-    )
-
-    if not pending_cases:
-
-        sheet.merge_cells("A2:H2")
-
-        sheet["A2"] = (
-            "No pending test cases."
-        )
-
-        sheet["A2"].alignment = Alignment(
-            horizontal="center",
-            vertical="center"
-        )
-
-        sheet.row_dimensions[2].height = 36
-
-        sheet.auto_filter.ref = None
-
-    return sheet
 
 
 # ==========================================
 # MAIN DETAILED REPORT FUNCTION
 # ==========================================
 
-def add_detailed_report(
-    workbook,
-    step_results
-):
-
-    step_results = list(
-        step_results or []
-    )
-
-    # Build results from the test case catalog.
-
-    results = build_case_results(
-        step_results
-    )
-
-    summary = summarize_cases(
-        results
-    )
-
-    modules = summarize_modules(
-        results
-    )
-
-    # Verify report consistency.
-
-    assert len(results) == summary["total"]
-
-    assert (
-        summary["passed"]
-        + summary["failed"]
-        + summary["skipped"]
-        + summary["not_executed"]
-        == summary["total"]
-    ), "Invalid test case summary"
-
-    # ======================================
-    # CREATE REPORT SHEETS
-    # ======================================
-
-    create_checkpoint_summary(
-        workbook,
-        summary,
-        step_results
-    )
-
-    create_module_summary(
-        workbook,
-        modules
-    )
-
-    create_test_type_summary(
-        workbook,
-        results
-    )
-
-    create_checkpoint_report(
-        workbook,
-        results
-    )
-
-    create_failed_checkpoints(
-        workbook,
-        results
-    )
-
-    create_pending_checkpoints(
-        workbook,
-        results
-    )
-
-    # Open workbook on the main dashboard.
-
+def add_detailed_report(workbook, step_results):
+    step_results = list(step_results or [])
+    all_results = build_case_results(step_results)
+    results = [result for result in all_results if result["status"] in ("PASS", "FAIL")]
+    summary = summarize_cases(all_results)
+    assert len(results) == summary["passed"] + summary["failed"], "Inconsistent evaluated results"
+    create_checkpoint_summary(workbook, summary, step_results)
+    create_module_summary(workbook, summarize_modules(all_results))
+    create_test_type_summary(workbook, all_results)
+    create_checkpoint_report(workbook, results)
+    create_failed_checkpoints(workbook, results)
+    if "Pending Checkpoints" in workbook.sheetnames:
+        del workbook["Pending Checkpoints"]
     workbook.active = 0
-
-    print(
-        "[REPORT] Detailed test case sheets generated",
-        flush=True
-    )
-
+    print("[REPORT] PASS/FAIL detailed report generated", flush=True)
     return summary

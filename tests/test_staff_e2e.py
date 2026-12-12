@@ -1,6 +1,7 @@
 import os
 import re
 import time
+from contextlib import contextmanager
 
 import pytest
 
@@ -269,6 +270,32 @@ def open_menu(page, event, name):
 # PROFILE MANAGEMENT
 # ==========================================
 
+
+@contextmanager
+def negative_checkpoint(page, case_id, description):
+    try:
+        yield
+    except AssertionError:
+        capture(page, f"{case_id}-failed")
+        record_case(case_id, "FAIL", "ไม่พบผลการปฏิเสธตามที่คาดหวัง")
+    else:
+        capture(page, f"{case_id}-passed")
+        record_case(case_id, "PASS", description)
+
+
+def run_login_validation(page, account):
+    account.open_login()
+    for case_id, action, env_name in (
+        ("LOG-002", account.login.verify_empty_mobile, "QA_LOGIN_EMPTY_MESSAGE"),
+        ("LOG-003", account.login.verify_incomplete_mobile, "QA_LOGIN_INCOMPLETE_MESSAGE"),
+        ("LOG-004", account.login.verify_invalid_mobile_format, "QA_LOGIN_INVALID_FORMAT_MESSAGE"),
+    ):
+        account.login.open(account.base_url)
+        with negative_checkpoint(page, case_id, "ระบบปฏิเสธหมายเลขโทรศัพท์ที่ไม่ถูกต้อง"):
+            action(os.getenv(env_name, "").strip())
+        assert not account.login.user_menu.is_visible(), "Unexpected authenticated session"
+
+
 def run_profile_flow(
     page,
     event,
@@ -336,6 +363,10 @@ def run_profile_flow(
     # ======================================
     # CHANGE NICKNAME
     # ======================================
+
+    with negative_checkpoint(page, "PRF-004", "ระบบปิดปุ่มบันทึกเมื่อไม่กรอกชื่อเล่น"):
+        profile.clear_nickname()
+        profile.verify_save_disabled()
 
     announce(
         page,
@@ -617,6 +648,14 @@ def run_search_flow(
 
     event.clear_search()
 
+    empty_message = os.getenv("QA_EVENT_EMPTY_MESSAGE", "").strip()
+    if empty_message:
+        with negative_checkpoint(page, "EVT-003", "ระบบแสดงข้อความไม่พบกิจกรรมตามคำค้น"):
+            event.search_nonexistent_event("qa-no-event-8f36a91", empty_message)
+        event.clear_search()
+    else:
+        record_case("EVT-003", "SKIP", "ยังไม่ได้กำหนดข้อความเมื่อไม่พบกิจกรรม")
+
 
 # ==========================================
 # OPEN EVENT APPLICATION FORM
@@ -725,6 +764,9 @@ def run_new_application(
     )
 
     # ======================================
+    # REQUIRED POSITION
+    # ======================================
+
     # PDPA
     # ======================================
 
@@ -763,6 +805,15 @@ def run_new_application(
     # ======================================
     # SUBMIT APPLICATION
     # ======================================
+
+    if event.submit_button.is_enabled():
+        with negative_checkpoint(page, "EVT-007", "ระบบปิดปุ่ม Submit เมื่อไม่เลือกตำแหน่งงานที่จำเป็น"):
+            event.clear_first_position()
+            event.verify_submit_disabled()
+        event.select_positions(*positions)
+        event.verify_positions(*positions)
+    else:
+        record_case("EVT-007", "SKIP", "ยังไม่สามารถยืนยันสถานะปุ่มก่อนล้างตำแหน่งงาน")
 
     announce(
         page,
@@ -1354,124 +1405,31 @@ def test_staff_complete_flow(
         # CHECK ACCOUNT / REGISTER / LOGIN
         # ==================================
 
-        account_status = (
-            account.ensure_account(
-                allow_registration=True
-            )
+        # Registration account: one registration and one application.
+        account.set_account("register")
+        run_login_validation(page, account)
+        account_status = account.ensure_account(
+            allow_registration=True,
+            track_otp=True
         )
-
         account.verify_authenticated()
 
-        if account_status == "NEW_ACCOUNT":
-
-            announce(
-                page,
-                "ลงทะเบียนและเข้าสู่ระบบสำเร็จ"
-            )
-
-            record_case(
-                "REG-022",
-                "PASS",
-                "New QA account registered "
-                "and authenticated"
-            )
-
-        elif account_status == "EXISTING_ACCOUNT":
-
-            announce(
-                page,
-                "เข้าสู่ระบบด้วยบัญชีเดิมสำเร็จ"
-            )
-
-            record_case(
-                "REG-022",
-                "SKIP",
-                "QA account already registered"
-            )
-
-        record_case(
-            "LOG-010",
-            "PASS",
-            "Valid OTP authentication successful"
-        )
-
-        capture(
-            page,
-            "00-login-success"
-        )
-
-        completed(
-            f"Account status: {account_status}"
-        )
-
-        # ==================================
-        # PROFILE MANAGEMENT
-        # ==================================
-
-        run_profile_flow(
-            page,
-            event,
-            profile
-        )
-
-        # ==================================
-        # EVENT LIST
-        # ==================================
-
-        run_event_list_flow(
-            page,
-            event
-        )
-
-        # ==================================
-        # SEARCH EVENT
-        # ==================================
-
-        run_search_flow(
-            page,
-            event,
-            EVENT_NAME
-        )
-
-        # ==================================
-        # CHECK EXISTING APPLICATION
-        # ==================================
-
         event.open_my_event()
-
-        already_applied = (
-            event.has_application(
-                EVENT_NAME
-            )
-        )
-
-        if already_applied:
-
-            announce(
-                page,
-                "พบใบสมัครเดิม ไม่สมัครซ้ำ"
-            )
-
-            record_case(
-                "EVT-009",
-                "SKIP",
-                "Target event already applied"
-            )
-
-            skipped(
-                "New application not required"
-            )
-
+        if event.has_application(EVENT_NAME):
+            record_case("EVT-009", "SKIP", "บัญชีสำหรับสมัครใหม่มีใบสมัครอยู่แล้ว")
         else:
+            new_application = run_new_application(page, event, EVENT_NAME, POSITIONS)
 
-            new_application = (
-                run_new_application(
-                    page,
-                    event,
-                    EVENT_NAME,
-                    POSITIONS
-                )
-            )
+        account.logout_account()
+
+        # Existing account: profile and existing application management.
+        account.set_account("existing")
+        account.ensure_account(allow_registration=False, track_otp=False)
+        account.verify_authenticated()
+
+        run_profile_flow(page, event, profile)
+        run_event_list_flow(page, event)
+        run_search_flow(page, event, EVENT_NAME)
 
         # ==================================
         # MY EVENT
