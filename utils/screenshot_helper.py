@@ -146,8 +146,8 @@ def _wrap(original):
 
             kwargs["mask"] = masks
             kwargs["mask_color"] = "#000000"
-            # Capture the full document, including the footer if it exists.
-            kwargs["full_page"] = True
+            # Capture only the current browser viewport.
+            kwargs["full_page"] = False
             kwargs["scale"] = "css"
 
             return original(self, *args, **kwargs)
