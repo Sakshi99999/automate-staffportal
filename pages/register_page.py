@@ -837,46 +837,91 @@ class RegisterPage:
 
         return feedback.inner_text()
 
-    def check_rejected_upload(
-        self,
-        case_id,
-        locator,
-        message,
-        filename,
-        mime,
-        content
-    ):
+    def check_rejected_upload(self, case_id, locator, message, filename, mime, content):
+        # Compare only newly displayed feedback; static upload hints are not errors.
+        if case_id == "REG-005":
+            subject = r"ขนาด|ใหญ่|เกิน|size|large|limit|\bkb\b|\bmb\b"
+        else:
+            subject = r"ประเภท|นามสกุล|ชนิด|รูปแบบ|ไฟล์|file|type|format|extension|image|รูปภาพ"
+        rejection = r"ไม่รองรับ|ไม่อนุญาต|ไม่ถูกต้อง|ไม่ได้|ต้องเป็น|กรุณา|เกิน|ใหญ่|ไม่เกิน|invalid|unsupported|not allowed|only|exceed|too large|must|failed|reject|error"
+        def matches(value):
+            value = " ".join(value.split())
+            if message:
+                return message in value
+            return bool(re.search(subject, value, re.I) and re.search(rejection, value, re.I))
 
-        if not message:
+        def visible_feedback():
+            # Leaf text plus accessible alerts; avoid counting whole page text.
+            return set(self.page.evaluate("""() => Array.from(document.querySelectorAll(
+                'body *, [role="alert"], [aria-live]'
+            )).filter(el => {
+                if (!el.getClientRects().length || getComputedStyle(el).visibility === 'hidden') return false;
+                return !el.children.length || el.matches('[role="alert"], [aria-live]');
+            }).map(el => (el.innerText || el.textContent || '').trim())
+              .filter(s => s && s.length <= 500)"""))
 
-            record_case(
-                case_id,
-                "SKIP",
-                "ยังไม่ได้กำหนดข้อความแจ้งเตือน"
-                "ที่ยืนยันจากข้อกำหนดของระบบ"
+        before = visible_feedback()
+        avatar_before = set(self.avatar_preview_state()) if case_id in ("REG-004", "REG-005") else None
+        dialogs = []
+        responses = []
+        endpoint = os.getenv("QA_UPLOAD_API_PATH", "/fileupload/uploadFile").strip()
+        def on_dialog(dialog):
+            dialogs.append(dialog.message)
+            dialog.dismiss()
+        def on_response(response):
+            if response.request.method == "POST" and urlsplit(response.url).path == endpoint:
+                responses.append(response)
+        self.page.on("dialog", on_dialog)
+        self.page.on("response", on_response)
+        try:
+            self.upload_invalid_file(locator, filename, mime, content)
+            deadline = time.monotonic() + 8
+            feedback = []
+            while time.monotonic() < deadline:
+                feedback = [s for s in (visible_feedback() - before) if matches(s)]
+                feedback += [s for s in dialogs if matches(s)]
+                if feedback:
+                    break
+                self.page.wait_for_timeout(150)
+            # Capture before clearing the invalid input. An uploaded/visible file
+            # cannot be treated as rejected merely because an error was displayed.
+            self.page.wait_for_timeout(300)
+            visible_filename = self.page.get_by_text(filename, exact=True).filter(visible=True).count()
+            accepted = False
+            for response in responses:
+                if 200 <= response.status < 300:
+                    try:
+                        body = response.json()
+                    except Exception:
+                        body = None
+                    rejected = isinstance(body, dict) and (
+                        body.get("success") is False
+                        or str(body.get("status", "")).lower() in ("error", "failed", "failure")
+                    )
+                    if not rejected:
+                        accepted = True
+            preview_changed = avatar_before is not None and bool(
+                set(self.avatar_preview_state()) - avatar_before
             )
-
+            passed = bool(feedback) and not visible_filename and not accepted and not preview_changed
+            self.safe_screenshot(f"{case_id}-{'passed' if passed else 'failed'}.png")
+            if passed:
+                record_case(case_id, "PASS", "พบข้อความปฏิเสธไฟล์: " + feedback[0][:250])
+            else:
+                record_case(case_id, "FAIL",
+                            "ไม่พบหลักฐานการปฏิเสธไฟล์ครบตามเงื่อนไข "
+                            f"(feedback={bool(feedback)}, visible_filename={bool(visible_filename)}, upload_accepted={accepted}, preview_changed={preview_changed})")
+            return passed
+        except (AssertionError, PlaywrightTimeoutError) as error:
+            self.safe_screenshot(f"{case_id}-failed.png")
+            record_case(case_id, "FAIL", f"ตรวจสอบการปฏิเสธไฟล์ไม่สำเร็จ ({type(error).__name__})")
             return False
-
-        def action():
-
-            self.upload_invalid_file(
-                locator,
-                filename,
-                mime,
-                content
-            )
-
-            self.verify_upload_feedback(
-                message
-            )
-
-        return self.run_negative(
-            case_id,
-            action,
-            "ระบบแสดงข้อความปฏิเสธไฟล์"
-            "ที่ไม่ตรงตามเงื่อนไข"
-        )
+        finally:
+            self.page.remove_listener("dialog", on_dialog)
+            self.page.remove_listener("response", on_response)
+            # Clear only the file input; the subsequent positive upload replaces it.
+            if locator.count() == 1:
+                locator.set_input_files([], timeout=5000)
 
     # ==========================================
     # OPEN REGISTRATION
@@ -1135,7 +1180,6 @@ class RegisterPage:
         if (
             max_bytes.isdigit()
             and 0 < int(max_bytes) <= 20_000_000
-            and size_message
         ):
 
             from PIL import Image
@@ -1181,8 +1225,7 @@ class RegisterPage:
             record_case(
                 "REG-005",
                 "SKIP",
-                "ยังไม่ได้กำหนดขนาดไฟล์สูงสุด"
-                "และข้อความแจ้งเตือนที่ยืนยันแล้ว"
+                "ยังไม่ได้กำหนดขนาดไฟล์สูงสุดที่ยืนยันแล้ว"
             )
 
         # REG-003: Valid profile image

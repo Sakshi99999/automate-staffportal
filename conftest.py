@@ -13,7 +13,8 @@ from config import (
 pytest_plugins = [
     "utils.report_helper",
     "utils.visual_helper",
-    "utils.dropdown_helper"
+    "utils.dropdown_helper",
+    "utils.screenshot_helper"
 ]
 
 

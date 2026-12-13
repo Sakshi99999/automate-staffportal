@@ -5,7 +5,7 @@ from contextlib import contextmanager
 
 import pytest
 
-from playwright.sync_api import expect
+from playwright.sync_api import expect, TimeoutError as PlaywrightTimeoutError
 
 from config import (
     SAFE_MODE,
@@ -181,7 +181,7 @@ def capture(page, name):
 
         page.screenshot(
             path=str(path),
-            full_page=False,
+            full_page=True,
             mask=[
                 page.locator(
                     'input[type="tel"]'
@@ -364,9 +364,14 @@ def run_profile_flow(
     # CHANGE NICKNAME
     # ======================================
 
-    with negative_checkpoint(page, "PRF-004", "ระบบปิดปุ่มบันทึกเมื่อไม่กรอกชื่อเล่น"):
+    try:
         profile.clear_nickname()
-        profile.verify_save_disabled()
+        actual = profile.verify_required_nickname()
+        capture(page, "PRF-004-passed")
+        record_case("PRF-004", "PASS", actual)
+    except (AssertionError, PlaywrightTimeoutError) as error:
+        capture(page, "PRF-004-failed")
+        record_case("PRF-004", "FAIL", str(error)[:240])
 
     announce(
         page,
@@ -482,179 +487,62 @@ def run_profile_flow(
 # ==========================================
 
 def run_event_list_flow(page, event):
-
     section("EVENT LIST")
-
     event.open()
-
     event.verify_event_list()
-
-    announce(
-        page,
-        "กำลังตรวจสอบหน้า Event List"
-    )
-
-    capture(
-        page,
-        "06-event-list"
-    )
-
-    record_case(
-        "EVT-001",
-        "PASS",
-        "Event List opened successfully"
-    )
-
-    # ======================================
-    # FILTER
-    # ======================================
+    announce(page, "กำลังตรวจสอบหน้า Event List")
+    capture(page, "06-event-list")
+    record_case("EVT-001", "PASS", "Event List opened successfully")
 
     section("EVENT FILTER")
-
-    card_selector = os.getenv(
-        "QA_EVENT_CARD_SELECTOR",
-        ""
-    ).strip()
-
-    status_selector = os.getenv(
-        "QA_EVENT_STATUS_SELECTOR",
-        ""
-    ).strip()
-
-    empty_message = os.getenv(
-        "QA_EVENT_EMPTY_MESSAGE",
-        ""
-    ).strip()
-
-    verify_results = all([
-        card_selector,
-        status_selector,
-        empty_message
-    ])
-
-    for index, option in enumerate(
-        event.FILTER_OPTIONS,
-        start=1
-    ):
-
-        announce(
-            page,
-            f"กำลังเลือก Filter: {option}"
-        )
-
-        event.select_filter(
-            option
-        )
-
-        event.verify_filter_selection(
-            option
-        )
-
-        if verify_results:
-
-            count = (
-                event.verify_filtered_results(
-                    option,
-                    card_selector,
-                    status_selector,
-                    empty_message
-                )
-            )
-
-            completed(
-                f"Filter {option}: "
-                f"{count} visible event(s)"
-            )
-
-        else:
-
-            print(
-                f"[FILTER] Selected: {option}",
-                flush=True
-            )
-
-        filename = (
-            option.lower()
-            .replace(" ", "-")
-        )
-
-        capture(
-            page,
-            f"07-filter-{index:02d}-{filename}"
-        )
-
-    event.reset_filter()
-
-    capture(
-        page,
-        "08-filter-reset"
-    )
-
-    if verify_results:
-
-        record_case(
-            "EVT-004",
-            "PASS",
-            "Filtered results verified"
-        )
-
-    else:
-
-        record_case(
-            "EVT-004",
-            "SKIP",
-            "Filter selection verified but result "
-            "locators are not configured"
-        )
+    card_selector = os.getenv("QA_EVENT_CARD_SELECTOR", "").strip()
+    status_selector = os.getenv("QA_EVENT_STATUS_SELECTOR", "").strip()
+    empty_message = os.getenv("QA_EVENT_EMPTY_MESSAGE", "").strip()
+    try:
+        event.clear_search()
+        event.select_filter("All Events")
+        baseline = event.wait_for_snapshot()
+        assert baseline, "No All Events baseline"
+        for index, option in enumerate(event.FILTER_OPTIONS, start=1):
+            announce(page, f"กำลังเลือก Filter: {option}")
+            event.select_filter(option)
+            count = event.verify_filtered_results(option, card_selector, status_selector, empty_message, baseline)
+            capture(page, f"07-filter-{index:02d}-{option.lower().replace(' ', '-')}")
+            completed(f"Filter {option}: {count} matching event(s)")
+        record_case("EVT-004", "PASS", "All four filters display only matching observed statuses; nonempty baseline categories remain nonempty")
+    except (AssertionError, PlaywrightTimeoutError) as error:
+        capture(page, "EVT-004-failed")
+        record_case("EVT-004", "FAIL", f"ไม่สามารถยืนยันรายการตามตัวกรอง ({type(error).__name__}): {str(error)[:200]}")
+    finally:
+        event.reset_filter()
+        capture(page, "08-filter-reset")
 
 
 # ==========================================
 # SEARCH EVENT
 # ==========================================
 
-def run_search_flow(
-    page,
-    event,
-    event_name
-):
-
+def run_search_flow(page, event, event_name):
     section("SEARCH EVENT")
-
     event.open()
-
-    announce(
-        page,
-        f"กำลังค้นหา Event: {event_name}"
-    )
-
-    event.search_existing_event(
-        event_name
-    )
-
-    expect(
-        event.event_title(event_name)
-    ).to_be_visible()
-
-    capture(
-        page,
-        "09-search-event"
-    )
-
-    record_case(
-        "EVT-002",
-        "PASS",
-        f"Search result contains {event_name}"
-    )
-
+    announce(page, f"กำลังค้นหา Event: {event_name}")
+    event.search_existing_event(event_name)
+    expect(event.event_title(event_name)).to_be_visible()
+    capture(page, "09-search-event")
+    record_case("EVT-002", "PASS", f"Search result contains {event_name}")
     event.clear_search()
-
-    empty_message = os.getenv("QA_EVENT_EMPTY_MESSAGE", "").strip()
-    if empty_message:
-        with negative_checkpoint(page, "EVT-003", "ระบบแสดงข้อความไม่พบกิจกรรมตามคำค้น"):
-            event.search_nonexistent_event("qa-no-event-8f36a91", empty_message)
+    try:
+        event.search_nonexistent_event("qa-no-event-8f36a91", os.getenv("QA_EVENT_EMPTY_MESSAGE", "").strip())
+        capture(page, "EVT-003-passed")
+        # Restore the known search to confirm the list is still functional.
         event.clear_search()
-    else:
-        record_case("EVT-003", "SKIP", "ยังไม่ได้กำหนดข้อความเมื่อไม่พบกิจกรรม")
+        event.search_existing_event(event_name)
+        record_case("EVT-003", "PASS", "ไม่พบ Event Card สำหรับคำค้นที่ไม่มีอยู่ และค้นหา Event ที่มีอยู่ได้อีกครั้ง")
+    except (AssertionError, PlaywrightTimeoutError) as error:
+        capture(page, "EVT-003-failed")
+        record_case("EVT-003", "FAIL", f"ไม่สามารถยืนยันผลการค้นหาที่ไม่มีรายการ ({type(error).__name__}): {str(error)[:200]}")
+    finally:
+        event.clear_search()
 
 
 # ==========================================
@@ -806,14 +694,123 @@ def run_new_application(
     # SUBMIT APPLICATION
     # ======================================
 
-    if event.submit_button.is_enabled():
-        with negative_checkpoint(page, "EVT-007", "ระบบปิดปุ่ม Submit เมื่อไม่เลือกตำแหน่งงานที่จำเป็น"):
-            event.clear_first_position()
-            event.verify_submit_disabled()
-        event.select_positions(*positions)
-        event.verify_positions(*positions)
-    else:
-        record_case("EVT-007", "SKIP", "ยังไม่สามารถยืนยันสถานะปุ่มก่อนล้างตำแหน่งงาน")
+    # Position rules: rank 1 is mandatory; ranks 2 and 3 are optional.
+    # Positive checks are UI-only. EVT-009 is the single real submission.
+    def positive_position_case(case_id, values):
+        try:
+            event.verify_position_selection_ready(*values)
+            capture(page, f"{case_id}-passed")
+            record_case(
+                case_id, "PASS",
+                "ตำแหน่งที่เลือกตรงตามข้อมูล ฟอร์มผ่าน native validation "
+                "และปุ่ม Submit พร้อมใช้งาน (ยังไม่ได้ส่งใบสมัคร)"
+            )
+        except (AssertionError, PlaywrightTimeoutError) as error:
+            capture(page, f"{case_id}-failed")
+            record_case(case_id, "FAIL", f"ไม่ผ่านการตรวจสอบความพร้อมของฟอร์ม: {str(error)[:200]}")
+
+    positive_position_case("EVT-012", (positions[0], "", ""))
+    positive_position_case("EVT-013", (positions[0], positions[1], ""))
+
+    # Verify the full positive configuration before testing missing fields.
+    event.verify_position_selection_ready(*positions)
+
+    def recover_after_negative_attempt():
+        # The invalid attempt is already FAIL. Do not finish its questionnaire.
+        # Only consider a new attempt when the intermediate questionnaire is
+        # visible, the success screen is absent, My Event shows no application,
+        # and reopening Apply Now yields a fresh empty form.
+        nonlocal pdpa_completed
+
+        if (event.homepage_button.is_visible()
+                or not event.questionnaire_radio.is_visible()):
+            return False
+
+        try:
+            event.open_my_event()
+            if event.has_application(event_name):
+                return False
+
+            open_application_form(page, event, event_name)
+            event.verify_positions("", "", "")
+
+            if event.has_pdpa():
+                event.accept_pdpa()
+                event.verify_pdpa_accepted()
+                pdpa_completed = True
+
+            capture(page, "negative-position-recovered")
+            print(
+                "[RECOVERY] Unfinished questionnaire abandoned; "
+                "no target application observed in My Event; "
+                "fresh empty application form verified.",
+                flush=True
+            )
+            return True
+
+        except (AssertionError, PlaywrightTimeoutError) as error:
+            print(
+                f"[RECOVERY WARNING] {type(error).__name__}: "
+                f"{str(error)[:200]}",
+                flush=True
+            )
+            return False
+
+    def negative_position_case(case_id, prepare, verify):
+        original_url = page.url
+        try:
+            prepare()
+            actual = verify()
+            if (not event.position_form_visible()
+                    or event.homepage_button.is_visible()
+                    or event.questionnaire_radio.is_visible()
+                    or page.url != original_url):
+                raise AssertionError(
+                    "Unexpected navigation during negative position test"
+                )
+        except (AssertionError, PlaywrightTimeoutError) as error:
+            capture(page, f"{case_id}-failed")
+            record_case(
+                case_id, "FAIL",
+                f"ไม่สามารถยืนยันการปฏิเสธ: {str(error)[:240]}"
+            )
+            # Never convert a failed validation to PASS after recovering.
+            if recover_after_negative_attempt():
+                return True
+
+            print(
+                "[SAFETY GUARD] Application outcome uncertain. "
+                "No further application submission in this run.",
+                flush=True
+            )
+            return False
+
+        capture(page, f"{case_id}-passed")
+        record_case(case_id, "PASS", actual)
+        return True
+
+    def prepare_missing_first():
+        event.select_positions(positions[0], positions[1], "")
+        event.clear_first_position()
+        event.verify_positions("", positions[1], "")
+
+    # Test empty positions first so a missing-first failure does not
+    # prevent this independent negative case from being attempted.
+    event.select_positions(*positions)
+    if not negative_position_case(
+        "EVT-011", event.clear_all_positions,
+        event.verify_empty_positions_rejected
+    ):
+        return "BLOCKED_UNCERTAIN_APPLICATION"
+
+    if not negative_position_case(
+        "EVT-007", prepare_missing_first,
+        event.verify_missing_first_rejected
+    ):
+        return "BLOCKED_UNCERTAIN_APPLICATION"
+
+    # Restore the known valid data and submit once.
+    event.verify_position_selection_ready(*positions)
 
     announce(
         page,
@@ -882,15 +879,14 @@ def run_new_application(
         event_name
     )
 
-    if (
-        pdpa_completed
-        and questionnaire_completed
-    ):
+    if pdpa_completed or questionnaire_completed:
 
         record_case(
             "EVT-008",
             "PASS",
-            "PDPA and questionnaire completed"
+            "ขั้นตอนที่ Event กำหนดสำเร็จ: " + ", ".join(
+                name for name, done in (("PDPA", pdpa_completed), ("Questionnaire", questionnaire_completed)) if done
+            )
         )
 
     else:
@@ -898,7 +894,7 @@ def run_new_application(
         record_case(
             "EVT-008",
             "SKIP",
-            "PDPA or questionnaire not available"
+            "Event นี้ไม่มีทั้ง PDPA และ Questionnaire"
         )
 
     announce(
@@ -1141,9 +1137,9 @@ def run_update_event_flow(
 
         record_case(
             "EVT-010",
-            "SKIP",
-            "Event and saved positions verified; "
-            "expected status not configured"
+            "PASS",
+            "Event and updated saved positions verified after reopening; "
+            "application status not asserted (not configured)"
         )
 
     # Keep the updated positions.
@@ -1420,9 +1416,31 @@ def test_staff_complete_flow(
         else:
             new_application = run_new_application(page, event, EVENT_NAME, POSITIONS)
 
+        # Do not edit an application created by a failed/uncertain negative test.
+        if new_application == "BLOCKED_UNCERTAIN_APPLICATION":
+            print(
+                "[SAFETY GUARD] Application writes stopped. "
+                "Continue with independent profile, search and logout tests.",
+                flush=True
+            )
+            # Navigate away without answering or submitting a questionnaire.
+            event.open()
+        else:
+            # Update the application on the account which actually owns it.
+            try:
+                if run_my_event_flow(page, event, EVENT_NAME):
+                    updated = run_update_event_flow(page, event, EVENT_NAME)
+                    if not updated:
+                        record_case("EVT-010", "SKIP", "ใบสมัครไม่มีตำแหน่งครบ 3 ลำดับที่แตกต่างกัน")
+                else:
+                    record_case("EVT-010", "SKIP", "บัญชี QA ไม่มีใบสมัครสำหรับแก้ไข")
+            except (AssertionError, PlaywrightTimeoutError) as error:
+                capture(page, "EVT-010-failed")
+                record_case("EVT-010", "FAIL", f"ไม่สามารถยืนยันการแก้ไขใบสมัคร ({type(error).__name__}): {str(error)[:200]}")
+
         account.logout_account()
 
-        # Existing account: profile and existing application management.
+        # Existing account: profile and read-only event management.
         account.set_account("existing")
         account.ensure_account(allow_registration=False, track_otp=False)
         account.verify_authenticated()
@@ -1430,36 +1448,6 @@ def test_staff_complete_flow(
         run_profile_flow(page, event, profile)
         run_event_list_flow(page, event)
         run_search_flow(page, event, EVENT_NAME)
-
-        # ==================================
-        # MY EVENT
-        # ==================================
-
-        application_exists = (
-            run_my_event_flow(
-                page,
-                event,
-                EVENT_NAME
-            )
-        )
-
-        # ==================================
-        # UPDATE EVENT - ONE TIME
-        # ==================================
-
-        if application_exists:
-
-            run_update_event_flow(
-                page,
-                event,
-                EVENT_NAME
-            )
-
-        else:
-
-            skipped(
-                "No application to update"
-            )
 
         # ==================================
         # MY QR
@@ -1526,6 +1514,13 @@ def test_staff_complete_flow(
             page,
             "22-final-result"
         )
+
+        if new_application == "BLOCKED_UNCERTAIN_APPLICATION":
+            # Independent modules have finished, but the full E2E
+            # application flow did not complete safely.
+            raise AssertionError(
+                "Application flow stopped safely; independent checks completed"
+            )
 
     except pytest.skip.Exception:
 

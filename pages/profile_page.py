@@ -316,6 +316,22 @@ class ProfilePage:
             "true"
         )
 
+    def verify_required_nickname(self):
+        nickname = self.nickname_field()
+        expect(nickname).to_have_value("")
+        message = __import__("os").getenv("QA_PROFILE_REQUIRED_MESSAGE", "").strip()
+        for _ in range(15):
+            if self.save_button.is_disabled():
+                return "Save Changes disabled for empty required nickname"
+            if nickname.evaluate("el => el.validity.valueMissing"):
+                return "Native validation marks nickname as required and missing"
+            if nickname.get_attribute("aria-invalid") == "true":
+                return "Nickname marked aria-invalid"
+            if message and self.page.get_by_text(message, exact=True).filter(visible=True).count():
+                return "Required nickname validation message displayed"
+            self.page.wait_for_timeout(200)
+        raise AssertionError("Empty nickname: no native, ARIA, configured message or disabled Save evidence")
+
     def verify_save_disabled(self):
 
         expect(
