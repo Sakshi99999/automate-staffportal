@@ -1,0 +1,198 @@
+[
+    {
+        "index": 0,
+        "tag": "button",
+        "type": "button",
+        "id": "",
+        "name": null,
+        "placeholder": null,
+        "aria_label": null,
+        "role": null,
+        "required": false,
+        "disabled": false,
+        "text": "← Back",
+        "labels": [],
+        "options": []
+    },
+    {
+        "index": 1,
+        "tag": "button",
+        "type": "button",
+        "id": "",
+        "name": null,
+        "placeholder": null,
+        "aria_label": null,
+        "role": null,
+        "required": false,
+        "disabled": false,
+        "text": "Update your Profile",
+        "labels": [],
+        "options": []
+    },
+    {
+        "index": 2,
+        "tag": "input",
+        "type": "radio",
+        "id": "question-choice-KVJgT7FgGci-0",
+        "name": "question-KVJgT7FgGci",
+        "placeholder": null,
+        "aria_label": null,
+        "role": null,
+        "required": false,
+        "disabled": false,
+        "text": "",
+        "labels": [
+            "1"
+        ],
+        "options": []
+    },
+    {
+        "index": 3,
+        "tag": "input",
+        "type": "radio",
+        "id": "question-choice-KVJgT7FgGci-1",
+        "name": "question-KVJgT7FgGci",
+        "placeholder": null,
+        "aria_label": null,
+        "role": null,
+        "required": false,
+        "disabled": false,
+        "text": "",
+        "labels": [
+            "2"
+        ],
+        "options": []
+    },
+    {
+        "index": 4,
+        "tag": "select",
+        "type": null,
+        "id": "position-choice-0",
+        "name": null,
+        "placeholder": null,
+        "aria_label": null,
+        "role": null,
+        "required": false,
+        "disabled": false,
+        "text": "-- เลือกตำแหน่ง --\nSupervisor\nUsher\nStore",
+        "labels": [
+            "ตำแหน่งที่ต้องการสมัครอันดับที่ 1 / 1st Desired Position"
+        ],
+        "options": [
+            {
+                "value": "",
+                "text": "-- เลือกตำแหน่ง --"
+            },
+            {
+                "value": "DqbjwnSorod",
+                "text": "Supervisor"
+            },
+            {
+                "value": "I6RmyeR8Y6H",
+                "text": "Usher"
+            },
+            {
+                "value": "2o22r3a4lVS",
+                "text": "Store"
+            }
+        ]
+    },
+    {
+        "index": 5,
+        "tag": "select",
+        "type": null,
+        "id": "position-choice-1",
+        "name": null,
+        "placeholder": null,
+        "aria_label": null,
+        "role": null,
+        "required": false,
+        "disabled": false,
+        "text": "-- เลือกตำแหน่ง --\nSupervisor\nUsher\nStore",
+        "labels": [
+            "ตำแหน่งที่ต้องการสมัครอันดับที่ 2 / 2nd Desired Position"
+        ],
+        "options": [
+            {
+                "value": "",
+                "text": "-- เลือกตำแหน่ง --"
+            },
+            {
+                "value": "DqbjwnSorod",
+                "text": "Supervisor"
+            },
+            {
+                "value": "I6RmyeR8Y6H",
+                "text": "Usher"
+            },
+            {
+                "value": "2o22r3a4lVS",
+                "text": "Store"
+            }
+        ]
+    },
+    {
+        "index": 6,
+        "tag": "select",
+        "type": null,
+        "id": "position-choice-2",
+        "name": null,
+        "placeholder": null,
+        "aria_label": null,
+        "role": null,
+        "required": false,
+        "disabled": false,
+        "text": "-- เลือกตำแหน่ง --\nSupervisor\nUsher\nStore",
+        "labels": [
+            "ตำแหน่งที่ต้องการสมัครอันดับที่ 3 / 3rd Desired Position"
+        ],
+        "options": [
+            {
+                "value": "",
+                "text": "-- เลือกตำแหน่ง --"
+            },
+            {
+                "value": "DqbjwnSorod",
+                "text": "Supervisor"
+            },
+            {
+                "value": "I6RmyeR8Y6H",
+                "text": "Usher"
+            },
+            {
+                "value": "2o22r3a4lVS",
+                "text": "Store"
+            }
+        ]
+    },
+    {
+        "index": 7,
+        "tag": "button",
+        "type": "button",
+        "id": "",
+        "name": null,
+        "placeholder": null,
+        "aria_label": null,
+        "role": null,
+        "required": false,
+        "disabled": false,
+        "text": "Cancel",
+        "labels": [],
+        "options": []
+    },
+    {
+        "index": 8,
+        "tag": "button",
+        "type": "button",
+        "id": "",
+        "name": null,
+        "placeholder": null,
+        "aria_label": null,
+        "role": null,
+        "required": false,
+        "disabled": false,
+        "text": "Submit",
+        "labels": [],
+        "options": []
+    }
+]

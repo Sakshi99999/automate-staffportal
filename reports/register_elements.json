@@ -1,0 +1,1095 @@
+[
+    {
+        "index": 0,
+        "tag": "button",
+        "type": "button",
+        "id": "",
+        "name": null,
+        "placeholder": null,
+        "aria_label": null,
+        "role": null,
+        "required": false,
+        "disabled": false,
+        "accept": null,
+        "maxlength": null,
+        "labels": [],
+        "text": "← Back",
+        "options": []
+    },
+    {
+        "index": 1,
+        "tag": "input",
+        "type": "file",
+        "id": "avatar",
+        "name": null,
+        "placeholder": null,
+        "aria_label": null,
+        "role": null,
+        "required": false,
+        "disabled": false,
+        "accept": "image/*",
+        "maxlength": null,
+        "labels": [
+            "",
+            "Upload"
+        ],
+        "text": "",
+        "options": []
+    },
+    {
+        "index": 2,
+        "tag": "select",
+        "type": null,
+        "id": "",
+        "name": "title",
+        "placeholder": null,
+        "aria_label": null,
+        "role": null,
+        "required": true,
+        "disabled": false,
+        "accept": null,
+        "maxlength": null,
+        "labels": [
+            "Title / คำนำหน้า*\n-- เลือก --\nนาย\nนาง\nนางสาว"
+        ],
+        "text": "-- เลือก --\nนาย\nนาง\nนางสาว",
+        "options": [
+            {
+                "value": "",
+                "text": "-- เลือก --"
+            },
+            {
+                "value": "นาย",
+                "text": "นาย"
+            },
+            {
+                "value": "นาง",
+                "text": "นาง"
+            },
+            {
+                "value": "นางสาว",
+                "text": "นางสาว"
+            }
+        ]
+    },
+    {
+        "index": 3,
+        "tag": "input",
+        "type": "text",
+        "id": "",
+        "name": "firstNameTh",
+        "placeholder": "",
+        "aria_label": null,
+        "role": null,
+        "required": true,
+        "disabled": false,
+        "accept": null,
+        "maxlength": "3000",
+        "labels": [],
+        "text": "",
+        "options": []
+    },
+    {
+        "index": 4,
+        "tag": "input",
+        "type": "text",
+        "id": "",
+        "name": "lastNameTh",
+        "placeholder": "",
+        "aria_label": null,
+        "role": null,
+        "required": true,
+        "disabled": false,
+        "accept": null,
+        "maxlength": "3000",
+        "labels": [],
+        "text": "",
+        "options": []
+    },
+    {
+        "index": 5,
+        "tag": "input",
+        "type": "text",
+        "id": "",
+        "name": "firstNameEn",
+        "placeholder": "",
+        "aria_label": null,
+        "role": null,
+        "required": true,
+        "disabled": false,
+        "accept": null,
+        "maxlength": "3000",
+        "labels": [],
+        "text": "",
+        "options": []
+    },
+    {
+        "index": 6,
+        "tag": "input",
+        "type": "text",
+        "id": "",
+        "name": "lastNameEn",
+        "placeholder": "",
+        "aria_label": null,
+        "role": null,
+        "required": true,
+        "disabled": false,
+        "accept": null,
+        "maxlength": "3000",
+        "labels": [],
+        "text": "",
+        "options": []
+    },
+    {
+        "index": 7,
+        "tag": "input",
+        "type": "text",
+        "id": "",
+        "name": "nickname",
+        "placeholder": "",
+        "aria_label": null,
+        "role": null,
+        "required": true,
+        "disabled": false,
+        "accept": null,
+        "maxlength": "3000",
+        "labels": [],
+        "text": "",
+        "options": []
+    },
+    {
+        "index": 8,
+        "tag": "input",
+        "type": "text",
+        "id": "",
+        "name": "citizenId",
+        "placeholder": "",
+        "aria_label": null,
+        "role": null,
+        "required": true,
+        "disabled": false,
+        "accept": null,
+        "maxlength": "13",
+        "labels": [],
+        "text": "",
+        "options": []
+    },
+    {
+        "index": 9,
+        "tag": "select",
+        "type": null,
+        "id": "",
+        "name": "gender",
+        "placeholder": null,
+        "aria_label": null,
+        "role": null,
+        "required": true,
+        "disabled": false,
+        "accept": null,
+        "maxlength": null,
+        "labels": [
+            "Gender / เพศ*\n-- เลือก --\nชาย\nหญิง\nLGBTQ+"
+        ],
+        "text": "-- เลือก --\nชาย\nหญิง\nLGBTQ+",
+        "options": [
+            {
+                "value": "",
+                "text": "-- เลือก --"
+            },
+            {
+                "value": "ชาย",
+                "text": "ชาย"
+            },
+            {
+                "value": "หญิง",
+                "text": "หญิง"
+            },
+            {
+                "value": "LGBTQ+",
+                "text": "LGBTQ+"
+            }
+        ]
+    },
+    {
+        "index": 10,
+        "tag": "input",
+        "type": "date",
+        "id": "",
+        "name": "birthDate",
+        "placeholder": "",
+        "aria_label": null,
+        "role": null,
+        "required": true,
+        "disabled": false,
+        "accept": null,
+        "maxlength": "3000",
+        "labels": [],
+        "text": "",
+        "options": []
+    },
+    {
+        "index": 11,
+        "tag": "input",
+        "type": "email",
+        "id": "",
+        "name": "email",
+        "placeholder": "",
+        "aria_label": null,
+        "role": null,
+        "required": true,
+        "disabled": false,
+        "accept": null,
+        "maxlength": "3000",
+        "labels": [],
+        "text": "",
+        "options": []
+    },
+    {
+        "index": 12,
+        "tag": "input",
+        "type": "tel",
+        "id": "",
+        "name": "mobileNo",
+        "placeholder": "",
+        "aria_label": null,
+        "role": null,
+        "required": true,
+        "disabled": false,
+        "accept": null,
+        "maxlength": "10",
+        "labels": [],
+        "text": "",
+        "options": []
+    },
+    {
+        "index": 13,
+        "tag": "input",
+        "type": "text",
+        "id": "",
+        "name": "lineId",
+        "placeholder": "",
+        "aria_label": null,
+        "role": null,
+        "required": true,
+        "disabled": false,
+        "accept": null,
+        "maxlength": "3000",
+        "labels": [],
+        "text": "",
+        "options": []
+    },
+    {
+        "index": 14,
+        "tag": "input",
+        "type": "text",
+        "id": "",
+        "name": "addressNo",
+        "placeholder": "",
+        "aria_label": null,
+        "role": null,
+        "required": true,
+        "disabled": false,
+        "accept": null,
+        "maxlength": "3000",
+        "labels": [],
+        "text": "",
+        "options": []
+    },
+    {
+        "index": 15,
+        "tag": "input",
+        "type": "text",
+        "id": "",
+        "name": "subdistrict",
+        "placeholder": "พิมพ์ชื่อตำบลอย่างน้อย 2 ตัวอักษร แล้วเลือกจากรายการ",
+        "aria_label": null,
+        "role": null,
+        "required": true,
+        "disabled": false,
+        "accept": null,
+        "maxlength": "3000",
+        "labels": [],
+        "text": "",
+        "options": []
+    },
+    {
+        "index": 16,
+        "tag": "input",
+        "type": "text",
+        "id": "",
+        "name": "district",
+        "placeholder": "",
+        "aria_label": null,
+        "role": null,
+        "required": true,
+        "disabled": false,
+        "accept": null,
+        "maxlength": "3000",
+        "labels": [],
+        "text": "",
+        "options": []
+    },
+    {
+        "index": 17,
+        "tag": "select",
+        "type": null,
+        "id": "",
+        "name": "province",
+        "placeholder": null,
+        "aria_label": null,
+        "role": null,
+        "required": true,
+        "disabled": false,
+        "accept": null,
+        "maxlength": null,
+        "labels": [
+            "Province / จังหวัด (ตามบัตรประชาชน)*\n-- เลือก --"
+        ],
+        "text": "-- เลือก --",
+        "options": [
+            {
+                "value": "",
+                "text": "-- เลือก --"
+            }
+        ]
+    },
+    {
+        "index": 18,
+        "tag": "input",
+        "type": "text",
+        "id": "",
+        "name": "zipCode",
+        "placeholder": "",
+        "aria_label": null,
+        "role": null,
+        "required": true,
+        "disabled": false,
+        "accept": null,
+        "maxlength": "5",
+        "labels": [],
+        "text": "",
+        "options": []
+    },
+    {
+        "index": 19,
+        "tag": "input",
+        "type": "checkbox",
+        "id": "",
+        "name": null,
+        "placeholder": null,
+        "aria_label": null,
+        "role": null,
+        "required": true,
+        "disabled": false,
+        "accept": null,
+        "maxlength": null,
+        "labels": [
+            "ที่อยู่เดียวกับบัตรประชาชน"
+        ],
+        "text": "",
+        "options": []
+    },
+    {
+        "index": 20,
+        "tag": "input",
+        "type": "checkbox",
+        "id": "",
+        "name": null,
+        "placeholder": null,
+        "aria_label": null,
+        "role": null,
+        "required": true,
+        "disabled": false,
+        "accept": null,
+        "maxlength": null,
+        "labels": [
+            "ที่อยู่คนละที่กับบัตรประชาชน"
+        ],
+        "text": "",
+        "options": []
+    },
+    {
+        "index": 21,
+        "tag": "input",
+        "type": "hidden",
+        "id": "",
+        "name": "currentAddressNo",
+        "placeholder": null,
+        "aria_label": null,
+        "role": null,
+        "required": false,
+        "disabled": false,
+        "accept": null,
+        "maxlength": null,
+        "labels": [],
+        "text": "",
+        "options": []
+    },
+    {
+        "index": 22,
+        "tag": "input",
+        "type": "hidden",
+        "id": "",
+        "name": "currentSubdistrict",
+        "placeholder": null,
+        "aria_label": null,
+        "role": null,
+        "required": false,
+        "disabled": false,
+        "accept": null,
+        "maxlength": null,
+        "labels": [],
+        "text": "",
+        "options": []
+    },
+    {
+        "index": 23,
+        "tag": "input",
+        "type": "hidden",
+        "id": "",
+        "name": "currentDistrict",
+        "placeholder": null,
+        "aria_label": null,
+        "role": null,
+        "required": false,
+        "disabled": false,
+        "accept": null,
+        "maxlength": null,
+        "labels": [],
+        "text": "",
+        "options": []
+    },
+    {
+        "index": 24,
+        "tag": "input",
+        "type": "hidden",
+        "id": "",
+        "name": "currentProvince",
+        "placeholder": null,
+        "aria_label": null,
+        "role": null,
+        "required": false,
+        "disabled": false,
+        "accept": null,
+        "maxlength": null,
+        "labels": [],
+        "text": "",
+        "options": []
+    },
+    {
+        "index": 25,
+        "tag": "input",
+        "type": "hidden",
+        "id": "",
+        "name": "currentZipCode",
+        "placeholder": null,
+        "aria_label": null,
+        "role": null,
+        "required": false,
+        "disabled": false,
+        "accept": null,
+        "maxlength": null,
+        "labels": [],
+        "text": "",
+        "options": []
+    },
+    {
+        "index": 26,
+        "tag": "select",
+        "type": null,
+        "id": "",
+        "name": "status",
+        "placeholder": null,
+        "aria_label": null,
+        "role": null,
+        "required": true,
+        "disabled": false,
+        "accept": null,
+        "maxlength": null,
+        "labels": [
+            "Education Status / สถานภาพการศึกษา*\n-- เลือก --\nกำลังศึกษา\nสำเร็จการศึกษา"
+        ],
+        "text": "-- เลือก --\nกำลังศึกษา\nสำเร็จการศึกษา",
+        "options": [
+            {
+                "value": "",
+                "text": "-- เลือก --"
+            },
+            {
+                "value": "กำลังศึกษา",
+                "text": "กำลังศึกษา"
+            },
+            {
+                "value": "สำเร็จการศึกษา",
+                "text": "สำเร็จการศึกษา"
+            }
+        ]
+    },
+    {
+        "index": 27,
+        "tag": "select",
+        "type": null,
+        "id": "",
+        "name": "level",
+        "placeholder": null,
+        "aria_label": null,
+        "role": null,
+        "required": true,
+        "disabled": false,
+        "accept": null,
+        "maxlength": null,
+        "labels": [
+            "Educational Qualification / วุฒิการศึกษา*\n-- เลือก --\nม.3\nปวช.\nม.6\nปวส.\nกำลังศึกษา ป.ตรี\nป.ตรี\nป.โท\nป.เอก"
+        ],
+        "text": "-- เลือก --\nม.3\nปวช.\nม.6\nปวส.\nกำลังศึกษา ป.ตรี\nป.ตรี\nป.โท\nป.เอก",
+        "options": [
+            {
+                "value": "",
+                "text": "-- เลือก --"
+            },
+            {
+                "value": "ม.3",
+                "text": "ม.3"
+            },
+            {
+                "value": "ปวช.",
+                "text": "ปวช."
+            },
+            {
+                "value": "ม.6",
+                "text": "ม.6"
+            },
+            {
+                "value": "ปวส.",
+                "text": "ปวส."
+            },
+            {
+                "value": "กำลังศึกษา ป.ตรี",
+                "text": "กำลังศึกษา ป.ตรี"
+            },
+            {
+                "value": "ป.ตรี",
+                "text": "ป.ตรี"
+            },
+            {
+                "value": "ป.โท",
+                "text": "ป.โท"
+            },
+            {
+                "value": "ป.เอก",
+                "text": "ป.เอก"
+            }
+        ]
+    },
+    {
+        "index": 28,
+        "tag": "input",
+        "type": "text",
+        "id": "",
+        "name": "institutionName",
+        "placeholder": "",
+        "aria_label": null,
+        "role": null,
+        "required": true,
+        "disabled": false,
+        "accept": null,
+        "maxlength": "3000",
+        "labels": [],
+        "text": "",
+        "options": []
+    },
+    {
+        "index": 29,
+        "tag": "input",
+        "type": null,
+        "id": "",
+        "name": "bankName",
+        "placeholder": null,
+        "aria_label": null,
+        "role": null,
+        "required": false,
+        "disabled": false,
+        "accept": null,
+        "maxlength": null,
+        "labels": [],
+        "text": "",
+        "options": []
+    },
+    {
+        "index": 30,
+        "tag": "input",
+        "type": "text",
+        "id": "",
+        "name": "accountNo",
+        "placeholder": "",
+        "aria_label": null,
+        "role": null,
+        "required": true,
+        "disabled": false,
+        "accept": null,
+        "maxlength": "10",
+        "labels": [],
+        "text": "",
+        "options": []
+    },
+    {
+        "index": 31,
+        "tag": "input",
+        "type": "file",
+        "id": "",
+        "name": null,
+        "placeholder": null,
+        "aria_label": null,
+        "role": null,
+        "required": false,
+        "disabled": false,
+        "accept": null,
+        "maxlength": null,
+        "labels": [
+            "คลิกเพื่อเลือกไฟล์"
+        ],
+        "text": "",
+        "options": []
+    },
+    {
+        "index": 32,
+        "tag": "input",
+        "type": "file",
+        "id": "",
+        "name": null,
+        "placeholder": null,
+        "aria_label": null,
+        "role": null,
+        "required": false,
+        "disabled": false,
+        "accept": null,
+        "maxlength": null,
+        "labels": [
+            "คลิกเพื่อเลือกไฟล์"
+        ],
+        "text": "",
+        "options": []
+    },
+    {
+        "index": 33,
+        "tag": "select",
+        "type": null,
+        "id": "",
+        "name": "englishLevel",
+        "placeholder": null,
+        "aria_label": null,
+        "role": null,
+        "required": true,
+        "disabled": false,
+        "accept": null,
+        "maxlength": null,
+        "labels": [
+            "ภาษา (English) สามารถทดสอบวัดผลได้ที่ คลิก*\n-- เลือก --\nยังไม่เคยสอบวัดผล\nA1 : A1 : ระดับเริ่มต้น (A1 : Beginner)\nA2 : A2 : ระดับต้น (A2 : Elementary)\nB1 : B1 : ระดับกลาง (B1 : Intermediate)\nB2 : B2 : ระดับกลางสูง (B2 : Upper Intermediate)\nC1 : C1 : ระดับสูง (C1 : Advanced)\nC2 : C2 : ระดับชำนาญ (C2 : Proficiency)"
+        ],
+        "text": "-- เลือก --\nยังไม่เคยสอบวัดผล\nA1 : A1 : ระดับเริ่มต้น (A1 : Beginner)\nA2 : A2 : ระดับต้น (A2 : Elementary)\nB1 : B1 : ระดับกลาง (B1 : Intermediate)\nB2 : B2 : ระดับกลางสูง (B2 : Upper Intermediate)\nC1 : C1 : ระดับสูง (C1 : Advanced)\nC2 : C2 : ระดับชำนาญ (C2 : Proficiency)",
+        "options": [
+            {
+                "value": "",
+                "text": "-- เลือก --"
+            },
+            {
+                "value": "NOT_TESTED",
+                "text": "ยังไม่เคยสอบวัดผล"
+            },
+            {
+                "value": "A1",
+                "text": "A1 : A1 : ระดับเริ่มต้น (A1 : Beginner)"
+            },
+            {
+                "value": "A2",
+                "text": "A2 : A2 : ระดับต้น (A2 : Elementary)"
+            },
+            {
+                "value": "B1",
+                "text": "B1 : B1 : ระดับกลาง (B1 : Intermediate)"
+            },
+            {
+                "value": "B2",
+                "text": "B2 : B2 : ระดับกลางสูง (B2 : Upper Intermediate)"
+            },
+            {
+                "value": "C1",
+                "text": "C1 : C1 : ระดับสูง (C1 : Advanced)"
+            },
+            {
+                "value": "C2",
+                "text": "C2 : C2 : ระดับชำนาญ (C2 : Proficiency)"
+            }
+        ]
+    },
+    {
+        "index": 34,
+        "tag": "select",
+        "type": null,
+        "id": "",
+        "name": "mbtiType",
+        "placeholder": null,
+        "aria_label": null,
+        "role": null,
+        "required": true,
+        "disabled": false,
+        "accept": null,
+        "maxlength": null,
+        "labels": [
+            "MBTI สามารถทดสอบได้ที่ลิงก์ คลิก*\n-- เลือก --\nยังไม่เคยทำ\nINTJ (The Architect): วางแผนเก่ง ชอบมองอนาคต\nINTP (The Thinker): ชอบวิเคราะห์และแก้ปัญหาเชิงลึก\nENTJ (The Commander): ผู้นำที่มั่นใจและมองเป้าหมายชัดเจน\nENTP (The Debater): ชอบตั้งคำถามและมีความคิดสร้างสรรค์\nINFJ (The Advocate): มีเป้าหมายเปลี่ยนแปลงโลกในทางที่ดีขึ้น\nINFP (The Mediator): ให้ความสำคัญกับความหมายและความรู้สึก\nENFJ (The Protagonist): ช่วยเหลือผู้อื่นด้วยความกระตือรือร้น\nENFP (The Campaigner): สนุกสนาน มองโลกในแง่ดี\nISTJ (The Logistician): มีระเบียบวินัยและมุ่งมั่นในเป้าหมาย\nISFJ (The Defender): ชอบช่วยเหลือและปกป้องคนรอบข้าง\nESTJ (The Executive): มีทักษะการจัดการและการตัดสินใจ\nESFJ (The Consul): ใส่ใจคนอื่นและชอบประสานความสัมพันธ์\nISTP (The Virtuoso): ชอบลองสิ่งใหม่และเก่งงานช่าง\nISFP (The Adventurer): รักศิลปะและการแสดงออก\nESTP (The Entrepreneur): ชอบความท้าทายและการแก้ปัญหาเฉพาะหน้า\nESFP (The Entertainer): สนุกสนาน มีพลัง และสร้างสีสันให้ชีวิต"
+        ],
+        "text": "-- เลือก --\nยังไม่เคยทำ\nINTJ (The Architect): วางแผนเก่ง ชอบมองอนาคต\nINTP (The Thinker): ชอบวิเคราะห์และแก้ปัญหาเชิงลึก\nENTJ (The Commander): ผู้นำที่มั่นใจและมองเป้าหมายชัดเจน\nENTP (The Debater): ชอบตั้งคำถามและมีความคิดสร้างสรรค์\nINFJ (The Advocate): มีเป้าหมายเปลี่ยนแปลงโลกในทางที่ดีขึ้น\nINFP (The Mediator): ให้ความสำคัญกับความหมายและความรู้สึก\nENFJ (The Protagonist): ช่วยเหลือผู้อื่นด้วยความกระตือรือร้น\nENFP (The Campaigner): สนุกสนาน มองโลกในแง่ดี\nISTJ (The Logistician): มีระเบียบวินัยและมุ่งมั่นในเป้าหมาย\nISFJ (The Defender): ชอบช่วยเหลือและปกป้องคนรอบข้าง\nESTJ (The Executive): มีทักษะการจัดการและการตัดสินใจ\nESFJ (The Consul): ใส่ใจคนอื่นและชอบประสานความสัมพันธ์\nISTP (The Virtuoso): ชอบลองสิ่งใหม่และเก่งงานช่าง\nISFP (The Adventurer): รักศิลปะและการแสดงออก\nESTP (The Entrepreneur): ชอบความท้าทายและการแก้ปัญหาเฉพาะหน้า\nESFP (The Entertainer): สนุกสนาน มีพลัง และสร้างสีสันให้ชีวิต",
+        "options": [
+            {
+                "value": "",
+                "text": "-- เลือก --"
+            },
+            {
+                "value": "NOT_TESTED",
+                "text": "ยังไม่เคยทำ"
+            },
+            {
+                "value": "INTJ",
+                "text": "INTJ (The Architect): วางแผนเก่ง ชอบมองอนาคต"
+            },
+            {
+                "value": "INTP",
+                "text": "INTP (The Thinker): ชอบวิเคราะห์และแก้ปัญหาเชิงลึก"
+            },
+            {
+                "value": "ENTJ",
+                "text": "ENTJ (The Commander): ผู้นำที่มั่นใจและมองเป้าหมายชัดเจน"
+            },
+            {
+                "value": "ENTP",
+                "text": "ENTP (The Debater): ชอบตั้งคำถามและมีความคิดสร้างสรรค์"
+            },
+            {
+                "value": "INFJ",
+                "text": "INFJ (The Advocate): มีเป้าหมายเปลี่ยนแปลงโลกในทางที่ดีขึ้น"
+            },
+            {
+                "value": "INFP",
+                "text": "INFP (The Mediator): ให้ความสำคัญกับความหมายและความรู้สึก"
+            },
+            {
+                "value": "ENFJ",
+                "text": "ENFJ (The Protagonist): ช่วยเหลือผู้อื่นด้วยความกระตือรือร้น"
+            },
+            {
+                "value": "ENFP",
+                "text": "ENFP (The Campaigner): สนุกสนาน มองโลกในแง่ดี"
+            },
+            {
+                "value": "ISTJ",
+                "text": "ISTJ (The Logistician): มีระเบียบวินัยและมุ่งมั่นในเป้าหมาย"
+            },
+            {
+                "value": "ISFJ",
+                "text": "ISFJ (The Defender): ชอบช่วยเหลือและปกป้องคนรอบข้าง"
+            },
+            {
+                "value": "ESTJ",
+                "text": "ESTJ (The Executive): มีทักษะการจัดการและการตัดสินใจ"
+            },
+            {
+                "value": "ESFJ",
+                "text": "ESFJ (The Consul): ใส่ใจคนอื่นและชอบประสานความสัมพันธ์"
+            },
+            {
+                "value": "ISTP",
+                "text": "ISTP (The Virtuoso): ชอบลองสิ่งใหม่และเก่งงานช่าง"
+            },
+            {
+                "value": "ISFP",
+                "text": "ISFP (The Adventurer): รักศิลปะและการแสดงออก"
+            },
+            {
+                "value": "ESTP",
+                "text": "ESTP (The Entrepreneur): ชอบความท้าทายและการแก้ปัญหาเฉพาะหน้า"
+            },
+            {
+                "value": "ESFP",
+                "text": "ESFP (The Entertainer): สนุกสนาน มีพลัง และสร้างสีสันให้ชีวิต"
+            }
+        ]
+    },
+    {
+        "index": 35,
+        "tag": "textarea",
+        "type": null,
+        "id": "",
+        "name": "workExperience",
+        "placeholder": "",
+        "aria_label": null,
+        "role": null,
+        "required": true,
+        "disabled": false,
+        "accept": null,
+        "maxlength": "5000",
+        "labels": [],
+        "text": "",
+        "options": []
+    },
+    {
+        "index": 36,
+        "tag": "input",
+        "type": "checkbox",
+        "id": "",
+        "name": null,
+        "placeholder": null,
+        "aria_label": null,
+        "role": null,
+        "required": false,
+        "disabled": false,
+        "accept": null,
+        "maxlength": null,
+        "labels": [
+            "ไม่มีผลการทดสอบหรือใบรับรอง แต่สามารถสื่อสารได้"
+        ],
+        "text": "",
+        "options": []
+    },
+    {
+        "index": 37,
+        "tag": "input",
+        "type": null,
+        "id": "",
+        "name": "communicationLanguages",
+        "placeholder": "เช่น ภาษาอังกฤษ ภาษาจีน ภาษาญี่ปุ่น",
+        "aria_label": null,
+        "role": null,
+        "required": false,
+        "disabled": false,
+        "accept": null,
+        "maxlength": "3000",
+        "labels": [
+            "ภาษาที่สามารถสื่อสารได้*"
+        ],
+        "text": "",
+        "options": []
+    },
+    {
+        "index": 38,
+        "tag": "input",
+        "type": "checkbox",
+        "id": "",
+        "name": null,
+        "placeholder": null,
+        "aria_label": null,
+        "role": null,
+        "required": false,
+        "disabled": false,
+        "accept": null,
+        "maxlength": null,
+        "labels": [
+            "มีผลการทดสอบหรือใบรับรองความสามารถทางภาษา"
+        ],
+        "text": "",
+        "options": []
+    },
+    {
+        "index": 39,
+        "tag": "input",
+        "type": "text",
+        "id": "",
+        "name": "languageTestName-english",
+        "placeholder": "เช่น TOEIC",
+        "aria_label": null,
+        "role": null,
+        "required": true,
+        "disabled": false,
+        "accept": null,
+        "maxlength": "3000",
+        "labels": [],
+        "text": "",
+        "options": []
+    },
+    {
+        "index": 40,
+        "tag": "select",
+        "type": null,
+        "id": "",
+        "name": "languageName-english",
+        "placeholder": null,
+        "aria_label": null,
+        "role": null,
+        "required": true,
+        "disabled": false,
+        "accept": null,
+        "maxlength": null,
+        "labels": [
+            "ภาษา*-- เลือก --อังกฤษญี่ปุ่นจีนรัสเซียอื่น ๆ"
+        ],
+        "text": "-- เลือก --อังกฤษญี่ปุ่นจีนรัสเซียอื่น ๆ",
+        "options": [
+            {
+                "value": "",
+                "text": "-- เลือก --"
+            },
+            {
+                "value": "English",
+                "text": "อังกฤษ"
+            },
+            {
+                "value": "Japanese",
+                "text": "ญี่ปุ่น"
+            },
+            {
+                "value": "Chinese",
+                "text": "จีน"
+            },
+            {
+                "value": "Russian",
+                "text": "รัสเซีย"
+            },
+            {
+                "value": "OTHER",
+                "text": "อื่น ๆ"
+            }
+        ]
+    },
+    {
+        "index": 41,
+        "tag": "input",
+        "type": "text",
+        "id": "",
+        "name": "languageScore-english",
+        "placeholder": "กรอกคะแนน",
+        "aria_label": null,
+        "role": null,
+        "required": true,
+        "disabled": false,
+        "accept": null,
+        "maxlength": "9",
+        "labels": [],
+        "text": "",
+        "options": []
+    },
+    {
+        "index": 42,
+        "tag": "input",
+        "type": "file",
+        "id": "",
+        "name": null,
+        "placeholder": null,
+        "aria_label": null,
+        "role": null,
+        "required": false,
+        "disabled": false,
+        "accept": null,
+        "maxlength": null,
+        "labels": [
+            "คลิกเพื่อเลือกไฟล์"
+        ],
+        "text": "",
+        "options": []
+    },
+    {
+        "index": 43,
+        "tag": "button",
+        "type": "button",
+        "id": "",
+        "name": null,
+        "placeholder": null,
+        "aria_label": null,
+        "role": null,
+        "required": false,
+        "disabled": false,
+        "accept": null,
+        "maxlength": null,
+        "labels": [],
+        "text": "เพิ่มภาษาอื่น",
+        "options": []
+    },
+    {
+        "index": 44,
+        "tag": "input",
+        "type": "checkbox",
+        "id": "",
+        "name": null,
+        "placeholder": null,
+        "aria_label": null,
+        "role": null,
+        "required": false,
+        "disabled": false,
+        "accept": null,
+        "maxlength": null,
+        "labels": [
+            "ไม่สามารถสื่อสารภาษาต่างประเทศได้ (สื่อสารได้เฉพาะภาษาไทย)"
+        ],
+        "text": "",
+        "options": []
+    },
+    {
+        "index": 45,
+        "tag": "input",
+        "type": "checkbox",
+        "id": "consent",
+        "name": null,
+        "placeholder": null,
+        "aria_label": null,
+        "role": null,
+        "required": false,
+        "disabled": false,
+        "accept": null,
+        "maxlength": null,
+        "labels": [
+            "I accept Eventthai Co.,LTD",
+            "and Event Organizer's Disclaimer. Eventthai Co.,LTD can share my information with the event organizer."
+        ],
+        "text": "",
+        "options": []
+    },
+    {
+        "index": 46,
+        "tag": "button",
+        "type": "button",
+        "id": "",
+        "name": null,
+        "placeholder": null,
+        "aria_label": null,
+        "role": null,
+        "required": false,
+        "disabled": false,
+        "accept": null,
+        "maxlength": null,
+        "labels": [],
+        "text": "Terms of Service",
+        "options": []
+    },
+    {
+        "index": 47,
+        "tag": "button",
+        "type": "button",
+        "id": "",
+        "name": null,
+        "placeholder": null,
+        "aria_label": null,
+        "role": null,
+        "required": false,
+        "disabled": false,
+        "accept": null,
+        "maxlength": null,
+        "labels": [],
+        "text": "Cancel",
+        "options": []
+    },
+    {
+        "index": 48,
+        "tag": "button",
+        "type": "submit",
+        "id": "",
+        "name": null,
+        "placeholder": null,
+        "aria_label": null,
+        "role": null,
+        "required": false,
+        "disabled": false,
+        "accept": null,
+        "maxlength": null,
+        "labels": [],
+        "text": "Submit",
+        "options": []
+    }
+]
