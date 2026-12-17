@@ -1,3 +1,4 @@
+
 """
 EXPOPASS STAFF PORTAL
 Daily Automated Testing and Email Report
@@ -60,7 +61,7 @@ def complete(data, report, code):
 
         and len(checkpoint_ids) == EXPECTED_CHECKPOINTS
 
-        and counts["PASS"] == EXPECTED_CHECKPOINTS
+        and counts.get("PASS", 0) == EXPECTED_CHECKPOINTS
 
         and counts.get("FAIL", 0) == 0
 
@@ -212,6 +213,16 @@ def main():
         flush=True
     )
 
+    # Exit code 0 = All tests passed.
+    # Exit code 1 = Some tests failed.
+    # Other codes = Pytest execution error.
+
+    if code not in (0, 1):
+
+        raise RuntimeError(
+            f"Pytest execution error: {code}"
+        )
+
     # ======================================
     # FIND CURRENT REPORT
     # ======================================
@@ -284,6 +295,11 @@ def main():
     print("DAILY CHECKPOINT SUMMARY")
 
     print(
+        "RUN ID:",
+        run.name
+    )
+
+    print(
         "PASS:",
         data["counts"].get("PASS", 0)
     )
@@ -354,12 +370,12 @@ def main():
     if not sent.is_file():
 
         raise RuntimeError(
-            "SMTP delivery not confirmed. "
+            "SMTP acceptance record not found. "
             "Schedule remains active."
         )
 
     print(
-        "[EMAIL] SMTP delivery recorded",
+        "[EMAIL] SMTP acceptance recorded",
         flush=True
     )
 
@@ -412,12 +428,45 @@ def main():
     else:
 
         print(
+            "[RESULT] Not all 51 checkpoints passed",
+            flush=True
+        )
+
+        print(
             "[SCHEDULE] Testing will continue "
             "at the next scheduled time",
             flush=True
         )
 
-    return 0 if done else 1
+    # ======================================
+    # WORKFLOW STATUS
+    # ======================================
+
+    print("=" * 60)
+
+    print(
+        "[SCHEDULE] Workflow completed successfully",
+        flush=True
+    )
+
+    print(
+        "[SCHEDULE] Execution status: SUCCESS",
+        flush=True
+    )
+
+    print(
+        "[RESULT] All checkpoints passed:",
+        done,
+        flush=True
+    )
+
+    print("=" * 60)
+
+    # Workflow completed successfully.
+    # Test failures remain recorded in the report.
+    # Scheduler stays active until all 51 pass.
+
+    return 0
 
 
 # ==========================================
