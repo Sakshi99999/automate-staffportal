@@ -1,3 +1,4 @@
+
 # ==========================================
 # EXPOPASS STAFF PORTAL
 # REGISTRATION AUTOMATION TESTING
@@ -47,29 +48,33 @@ def required_env(name):
 
 def registration_data():
 
-    mobile = required_env("QA_MOBILE")
+    mobile = required_env(
+        "QA_REGISTER_MOBILE"
+    )
 
     citizen_id = required_env(
-        "QA_CITIZEN_ID"
+        "QA_REGISTER_CITIZEN_ID"
     )
 
     account_no = required_env(
-        "QA_BANK_ACCOUNT"
+        "QA_REGISTER_BANK_ACCOUNT"
     )
 
-    email = required_env("QA_EMAIL")
+    email = required_env(
+        "QA_REGISTER_EMAIL"
+    )
 
     assert re.fullmatch(
         r"0[0-9]{9}", mobile
-    )
+    ), "Invalid registration mobile format"
 
     assert re.fullmatch(
         r"[0-9]{13}", citizen_id
-    )
+    ), "Invalid registration citizen ID format"
 
     assert re.fullmatch(
         r"[0-9]{10}", account_no
-    )
+    ), "Invalid registration bank account format"
 
     return mobile, citizen_id, account_no, email
 
@@ -79,6 +84,7 @@ def registration_data():
 # ==========================================
 
 def require_safe_mode():
+
     # Read-only guard is enforced by conftest.py.
     return None
 
@@ -87,7 +93,7 @@ def require_registration_permission():
 
     assert BASE_URL.rstrip("/") == (
         "https://staffportal-dev.eventpass.biz"
-    )
+    ), "Registration write test is DEV only"
 
     if SAFE_MODE:
 
@@ -102,6 +108,10 @@ def require_registration_permission():
 
 def open_register(page, base_url):
 
+    assert not page.is_closed(), (
+        "Browser page was closed before registration"
+    )
+
     login = LoginPage(page)
 
     login.open(base_url)
@@ -109,6 +119,10 @@ def open_register(page, base_url):
     register = RegisterPage(page)
 
     register.open()
+
+    assert not page.is_closed(), (
+        "Browser page was closed during registration"
+    )
 
     return register
 
@@ -121,6 +135,16 @@ def capture(page, case_id, status):
 
     try:
 
+        if page.is_closed():
+
+            print(
+                "[SCREENSHOT WARNING] "
+                "Browser page is already closed",
+                flush=True
+            )
+
+            return
+
         SCREENSHOT_DIR.mkdir(
             parents=True,
             exist_ok=True
@@ -132,6 +156,7 @@ def capture(page, case_id, status):
                 f"{case_id}-{status}.png"
             ),
             full_page=False,
+            timeout=10000,
             mask=[
                 page.locator(
                     'input:not([type="checkbox"])'
@@ -510,14 +535,29 @@ def test_invalid_personal_information(
             page, base_url
         )
 
+        print(
+            "[CHECK] Invalid email",
+            flush=True
+        )
+
         register.verify_field_rejected(
             "email",
             "invalid-email"
         )
 
+        print(
+            "[CHECK] Invalid citizen ID",
+            flush=True
+        )
+
         register.verify_field_rejected(
             "citizenId",
             "123"
+        )
+
+        print(
+            "[CHECK] Invalid mobile",
+            flush=True
         )
 
         register.verify_field_rejected(
@@ -720,7 +760,7 @@ def test_valid_bank_information(
         require_safe_mode()
 
         account_no = required_env(
-            "QA_BANK_ACCOUNT"
+            "QA_REGISTER_BANK_ACCOUNT"
         )
 
         register = open_register(
@@ -1115,7 +1155,7 @@ def test_complete_registration(
             account.logout_account()
 
             pytest.skip(
-                "QA_MOBILE is already registered. "
+                "Account is already registered. "
                 "New registration was not executed."
             )
 

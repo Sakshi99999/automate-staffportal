@@ -1,0 +1,40 @@
+{
+  "run_id": "20261217_165438_491855",
+  "duration": 400.23,
+  "total": 51,
+  "counts": {
+    "PASS": 47,
+    "FAIL": 4,
+    "NOT EXECUTED": 0
+  },
+  "modules": {
+    "Login & OTP Verification": {
+      "PASS": 10,
+      "FAIL": 0,
+      "NOT EXECUTED": 0
+    },
+    "Registration": {
+      "PASS": 21,
+      "FAIL": 1,
+      "NOT EXECUTED": 0
+    },
+    "Profile Management": {
+      "PASS": 6,
+      "FAIL": 0,
+      "NOT EXECUTED": 0
+    },
+    "Event List & Apply Event": {
+      "PASS": 10,
+      "FAIL": 3,
+      "NOT EXECUTED": 0
+    }
+  },
+  "failed_ids": [
+    "EVT-004",
+    "EVT-007",
+    "EVT-011",
+    "REG-020"
+  ],
+  "analysis_mode": "Verified result summary",
+  "analysis": "ผ่าน 47 ไม่ผ่าน 4 ยังไม่ได้ทดสอบ 0 กรณี ตรวจสอบหลักฐานของกรณีที่ไม่ผ่านก่อนสรุปว่าเป็นข้อบกพร่องของระบบ"
+}

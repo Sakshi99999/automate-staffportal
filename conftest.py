@@ -1,3 +1,5 @@
+
+import os
 import pytest
 
 from urllib.parse import urlparse
@@ -16,6 +18,63 @@ pytest_plugins = [
     "utils.dropdown_helper",
     "utils.screenshot_helper"
 ]
+
+
+# ==========================================
+# ALLOWED DEV API HOSTS
+# ==========================================
+
+ALLOWED_API_HOSTS = {
+    urlparse(DEV_URL).hostname,
+    "api-registration-dev.eventpass.biz"
+}
+
+
+# ==========================================
+# READ-ONLY POST API
+# ==========================================
+
+READ_ONLY_POST_PATHS = {
+    "/master/th_province",
+    "/master/th_address"
+}
+
+duplicate_check_path = os.getenv(
+    "QA_DUPLICATE_CHECK_API_PATH",
+    ""
+).strip()
+
+if duplicate_check_path == (
+    "/staff-portal/register/check-duplicate"
+):
+    READ_ONLY_POST_PATHS.add(
+        duplicate_check_path
+    )
+
+
+# ==========================================
+# CONTROLLED DEV FILE UPLOAD
+# ==========================================
+
+ALLOW_DEV_UPLOAD = (
+    os.getenv("QA_ALLOW_DEV_UPLOAD", "0") == "1"
+)
+
+UPLOAD_API_HOST = os.getenv(
+    "QA_UPLOAD_API_HOST",
+    ""
+).strip().lower()
+
+UPLOAD_API_PATH = "/fileupload/uploadFile"
+
+UPLOAD_TESTS = {
+    "test_upload_profile_image",
+    "test_upload_resume",
+    "test_upload_half_body",
+    "test_upload_language_certificate",
+    "test_pdpa_not_accepted",
+    "test_accept_pdpa"
+}
 
 
 # ==========================================
@@ -77,7 +136,9 @@ def blocked_requests():
 @pytest.fixture
 def context(context, blocked_requests, request):
 
-    assert BASE_URL == DEV_URL
+    assert BASE_URL.rstrip("/") == DEV_URL.rstrip("/"), (
+        "Automated testing is restricted to DEV"
+    )
 
     filename = request.node.path.name
 
@@ -102,7 +163,15 @@ def context(context, blocked_requests, request):
 
         method = req.method.upper()
 
-        path = urlparse(req.url).path
+        parsed_url = urlparse(req.url)
+
+        path = parsed_url.path
+
+        host = parsed_url.hostname
+
+        # ==================================
+        # ALLOW READ REQUESTS
+        # ==================================
 
         if method in {
             "GET",
@@ -112,15 +181,57 @@ def context(context, blocked_requests, request):
 
             return route.continue_()
 
+        # ==================================
+        # ALLOW READ-ONLY POST REQUESTS
+        # ==================================
+
         if (
             method == "POST"
-            and path in {
-                "/master/th_province",
-                "/master/th_address"
-            }
+            and path in READ_ONLY_POST_PATHS
+            and host in ALLOWED_API_HOSTS
+            and parsed_url.scheme == "https"
         ):
 
+            print(
+                f"[SAFETY GUARD] Allowed: "
+                f"{method} {path}",
+                flush=True
+            )
+
             return route.continue_()
+
+        # ==================================
+        # ALLOW CONTROLLED DEV FILE UPLOAD
+        # ==================================
+
+        if (
+            ALLOW_DEV_UPLOAD
+            and BASE_URL.rstrip("/") == DEV_URL.rstrip("/")
+            and filename == "test_register.py"
+            and test_name in UPLOAD_TESTS
+            and method == "POST"
+            and path == UPLOAD_API_PATH
+            and UPLOAD_API_HOST
+            and host == UPLOAD_API_HOST
+            and parsed_url.scheme == "https"
+        ):
+
+            print(
+                f"[SAFETY GUARD] DEV Upload Allowed: "
+                f"{method} {path}",
+                flush=True
+            )
+
+            print(
+                f"[UPLOAD API HOST] {host}",
+                flush=True
+            )
+
+            return route.continue_()
+
+        # ==================================
+        # BLOCK UNAUTHORIZED REQUESTS
+        # ==================================
 
         blocked_requests.append({
             "method": method,
@@ -130,6 +241,11 @@ def context(context, blocked_requests, request):
         print(
             f"[SAFETY GUARD] Blocked: "
             f"{method} {path}",
+            flush=True
+        )
+
+        print(
+            f"[API HOST] {host}",
             flush=True
         )
 

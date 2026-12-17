@@ -419,11 +419,27 @@ class RegisterPage:
             timeout=15000
         )
 
-        result = self.get_field_validation(
-            name
-        )
+        deadline = time.monotonic() + 10
+
+        result = self.get_field_validation(name)
+
+        while not result["valid"]:
+
+            if time.monotonic() >= deadline:
+                break
+
+            self.page.wait_for_timeout(250)
+
+            result = self.get_field_validation(name)
 
         if not result["valid"]:
+
+            errors = " | ".join(result["errors"])
+
+            print(
+                f"[VALIDATION ERROR] {name}: {errors}",
+                flush=True
+            )
 
             self.focus_field(field)
 
@@ -438,13 +454,14 @@ class RegisterPage:
             )
 
             raise AssertionError(
-                f"Validation failed: {name}"
+                f"Validation failed: {name}: {errors}"
             )
 
         print(
             f"[VALIDATION OK] {name}",
             flush=True
         )
+
 
     def verify_fields_validation(
         self,
@@ -1739,7 +1756,7 @@ class RegisterPage:
             account_no
         )
 
-        self.page.wait_for_timeout(800)
+        self.page.wait_for_timeout(2000)
 
         self.validate_bank()
 
