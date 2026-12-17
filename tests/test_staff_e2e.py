@@ -1,7 +1,6 @@
 import os
 import re
 import time
-from contextlib import contextmanager
 
 import pytest
 
@@ -271,18 +270,6 @@ def open_menu(page, event, name):
 # ==========================================
 
 
-@contextmanager
-def negative_checkpoint(page, case_id, description):
-    try:
-        yield
-    except AssertionError:
-        capture(page, f"{case_id}-failed")
-        record_case(case_id, "FAIL", "ไม่พบผลการปฏิเสธตามที่คาดหวัง")
-    else:
-        capture(page, f"{case_id}-passed")
-        record_case(case_id, "PASS", description)
-
-
 def run_login_validation(page, account):
     account.open_login()
     for case_id, action, env_name in (
@@ -291,8 +278,21 @@ def run_login_validation(page, account):
         ("LOG-004", account.login.verify_invalid_mobile_format, "QA_LOGIN_INVALID_FORMAT_MESSAGE"),
     ):
         account.login.open(account.base_url)
-        with negative_checkpoint(page, case_id, "ระบบปฏิเสธหมายเลขโทรศัพท์ที่ไม่ถูกต้อง"):
-            action(os.getenv(env_name, "").strip())
+        try:
+            expected_message = os.getenv(env_name, "").strip()
+            if case_id in ("LOG-002", "LOG-003"):
+                expected_message = "กรุณากรอกเบอร์โทรศัพท์ให้ครบ 10 หลัก"
+            actual_message = action(expected_message)
+            if expected_message:
+                assert actual_message.strip() == expected_message, (
+                    f"ข้อความที่พบ: {actual_message}"
+                )
+            expect(account.login.user_menu).not_to_be_visible()
+            capture(page, f"{case_id}-passed")
+            record_case(case_id, "PASS", f"ระบบแสดงข้อความ '{actual_message}' และไม่เปิดหน้าต่าง OTP หรือเข้าสู่ระบบ")
+        except (AssertionError, PlaywrightTimeoutError) as error:
+            capture(page, f"{case_id}-failed")
+            record_case(case_id, "FAIL", f"ตรวจสอบการปฏิเสธไม่สำเร็จ: {str(error)[:240]}")
         assert not account.login.user_menu.is_visible(), "Unexpected authenticated session"
 
 
@@ -317,13 +317,13 @@ def run_profile_flow(
 
     capture(
         page,
-        "01-my-profile"
+        "PRF-001-my-profile"
     )
 
     record_case(
         "PRF-001",
         "PASS",
-        "My Profile opened successfully"
+        "ระบบแสดงหน้า My Profile พร้อมข้อมูลของผู้ใช้งาน และปุ่ม Edit Profile ได้อย่างถูกต้อง"
     )
 
     original_nickname = (
@@ -351,13 +351,13 @@ def run_profile_flow(
 
     capture(
         page,
-        "02-edit-profile"
+        "PRF-002-edit-profile"
     )
 
     record_case(
         "PRF-002",
         "PASS",
-        "Profile edit mode is available"
+        "เมื่อกดปุ่ม Edit Profile ระบบอนุญาตให้แก้ไขชื่อเล่น และแสดงปุ่ม Save Changes"
     )
 
     # ======================================
@@ -404,13 +404,13 @@ def run_profile_flow(
 
     capture(
         page,
-        "03-profile-edited"
+        "PRF-003-profile-edited"
     )
 
     record_case(
         "PRF-003",
         "PASS",
-        "Nickname matches test data"
+        "ระบบแสดงค่าชื่อเล่นตรงกับข้อมูลทดสอบที่กรอก"
     )
 
     # ======================================
@@ -432,13 +432,13 @@ def run_profile_flow(
 
     capture(
         page,
-        "04-profile-saved"
+        "PRF-005-profile-saved"
     )
 
     record_case(
         "PRF-005",
         "PASS",
-        "Updated profile saved successfully"
+        "ระบบสามารถบันทึกข้อมูลที่แก้ไขได้สำเร็จ ออกจากโหมดแก้ไขข้อมูล และแสดงค่าข้อมูลล่าสุดตามที่ผู้ใช้งานกำหนด"
     )
 
     # ======================================
@@ -465,13 +465,13 @@ def run_profile_flow(
 
     capture(
         page,
-        "05-profile-save-verified"
+        "PRF-006-profile-save-verified"
     )
 
     record_case(
         "PRF-006",
         "PASS",
-        "Updated nickname persists after reload"
+        "เมื่อโหลดหน้า My Profile ใหม่ ระบบยังคงแสดงข้อมูลที่บันทึกไว้ล่าสุด โดยข้อมูลไม่สูญหาย หรือเปลี่ยนกลับเป็นค่าเดิม"
     )
 
     completed(
@@ -491,8 +491,12 @@ def run_event_list_flow(page, event):
     event.open()
     event.verify_event_list()
     announce(page, "กำลังตรวจสอบหน้า Event List")
-    capture(page, "06-event-list")
-    record_case("EVT-001", "PASS", "Event List opened successfully")
+    capture(page, "EVT-001-event-list")
+    event.clear_search()
+    event.select_filter("All Events")
+    event.wait_for_snapshot()
+    event.verify_event_list()
+    record_case("EVT-001", "PASS", "ระบบแสดงหน้า Event List พร้อมรายการงานอีเวนต์ ช่องค้นหา และตัวเลือกสำหรับกรองรายการได้อย่างถูกต้อง")
 
     section("EVENT FILTER")
     card_selector = os.getenv("QA_EVENT_CARD_SELECTOR", "").strip()
@@ -507,9 +511,9 @@ def run_event_list_flow(page, event):
             announce(page, f"กำลังเลือก Filter: {option}")
             event.select_filter(option)
             count = event.verify_filtered_results(option, card_selector, status_selector, empty_message, baseline)
-            capture(page, f"07-filter-{index:02d}-{option.lower().replace(' ', '-')}")
+            capture(page, f"EVT-004-filter-{index:02d}-{option.lower().replace(' ', '-')}")
             completed(f"Filter {option}: {count} matching event(s)")
-        record_case("EVT-004", "PASS", "All four filters display only matching observed statuses; nonempty baseline categories remain nonempty")
+        record_case("EVT-004", "PASS", "ระบบแสดงรายการตามตัวกรองทั้ง 4 สถานะตรงกับรายการอ้างอิงที่ตรวจสอบได้")
     except (AssertionError, PlaywrightTimeoutError) as error:
         capture(page, "EVT-004-failed")
         record_case("EVT-004", "FAIL", f"ไม่สามารถยืนยันรายการตามตัวกรอง ({type(error).__name__}): {str(error)[:200]}")
@@ -528,8 +532,10 @@ def run_search_flow(page, event, event_name):
     announce(page, f"กำลังค้นหา Event: {event_name}")
     event.search_existing_event(event_name)
     expect(event.event_title(event_name)).to_be_visible()
-    capture(page, "09-search-event")
-    record_case("EVT-002", "PASS", f"Search result contains {event_name}")
+    snapshot = event.wait_for_snapshot()
+    assert all(event_name.casefold() in text.casefold() for _, text in snapshot), "Search returned unrelated cards"
+    capture(page, "EVT-002-search-event")
+    record_case("EVT-002", "PASS", "ระบบแสดงรายการงานอีเวนต์ที่ตรงกับคำค้นหา และสามารถตรวจสอบชื่ออีเวนต์ตามข้อมูลทดสอบได้")
     event.clear_search()
     try:
         event.search_nonexistent_event("qa-no-event-8f36a91", os.getenv("QA_EVENT_EMPTY_MESSAGE", "").strip())
@@ -568,7 +574,7 @@ def open_application_form(
 
     capture(
         page,
-        "10-event-detail"
+        "EVT-005-event-detail"
     )
 
     record_case(
@@ -642,7 +648,7 @@ def run_new_application(
 
     capture(
         page,
-        "11-desired-positions"
+        "EVT-006-desired-positions"
     )
 
     record_case(
@@ -677,7 +683,7 @@ def run_new_application(
 
         capture(
             page,
-            "12-pdpa-consent"
+            "EVT-008-pdpa-consent"
         )
 
         completed(
@@ -842,7 +848,7 @@ def run_new_application(
 
         capture(
             page,
-            "13-questionnaire"
+            "EVT-008-questionnaire"
         )
 
         announce(
@@ -868,7 +874,7 @@ def run_new_application(
 
     capture(
         page,
-        "14-application-success"
+        "EVT-009-application-success"
     )
 
     event.return_homepage()
@@ -946,7 +952,7 @@ def run_my_event_flow(
 
     capture(
         page,
-        "15-my-event"
+        "EVT-009-my-event"
     )
 
     completed(
@@ -1100,7 +1106,7 @@ def run_update_event_flow(
 
     capture(
         page,
-        "18-update-verified"
+        "EVT-010-update-verified"
     )
 
     completed(
@@ -1282,7 +1288,7 @@ def run_logout_flow(
 
     capture(
         page,
-        "20-logout"
+        "LOG-012-logout"
     )
 
     # ======================================
@@ -1317,21 +1323,19 @@ def run_logout_flow(
 
     capture(
         page,
-        "21-access-control"
+        "LOG-011-access-control"
     )
 
     record_case(
         "LOG-011",
         "PASS",
-        "Protected page redirects "
-        "unauthenticated user to Login"
+        "ระบบไม่อนุญาตให้ผู้ใช้งานที่ยังไม่ได้ยืนยันตัวตนเข้าถึงหน้าที่จำกัดสิทธิ์ และนำผู้ใช้งานกลับไปยังหน้า Login"
     )
 
     record_case(
         "LOG-012",
         "PASS",
-        "Logout completed and session "
-        "access is rejected"
+        "ระบบดำเนินการออกจากระบบสำเร็จ ยกเลิกสถานะการเข้าสู่ระบบ และไม่แสดงเมนูสำหรับผู้ใช้งาน"
     )
 
 
@@ -1410,33 +1414,51 @@ def test_staff_complete_flow(
         )
         account.verify_authenticated()
 
-        event.open_my_event()
-        if event.has_application(EVENT_NAME):
-            record_case("EVT-009", "SKIP", "บัญชีสำหรับสมัครใหม่มีใบสมัครอยู่แล้ว")
-        else:
-            new_application = run_new_application(page, event, EVENT_NAME, POSITIONS)
-
-        # Do not edit an application created by a failed/uncertain negative test.
-        if new_application == "BLOCKED_UNCERTAIN_APPLICATION":
-            print(
-                "[SAFETY GUARD] Application writes stopped. "
-                "Continue with independent profile, search and logout tests.",
-                flush=True
-            )
-            # Navigate away without answering or submitting a questionnaire.
+        application_error = None
+        try:
             event.open()
-        else:
-            # Update the application on the account which actually owns it.
-            try:
-                if run_my_event_flow(page, event, EVENT_NAME):
-                    updated = run_update_event_flow(page, event, EVENT_NAME)
-                    if not updated:
-                        record_case("EVT-010", "SKIP", "ใบสมัครไม่มีตำแหน่งครบ 3 ลำดับที่แตกต่างกัน")
+            target_status = event.get_target_event_status(EVENT_NAME)
+            if target_status in ("Closed", "Coming Soon"):
+                capture(page, "event-not-open")
+                for case_id in ("EVT-005", "EVT-006", "EVT-007", "EVT-008", "EVT-009", "EVT-010", "EVT-011", "EVT-012", "EVT-013"):
+                    record_case(case_id, "SKIP", f"งานที่กำหนดมีสถานะ {target_status} จึงไม่ทดสอบขั้นตอนสมัครหรือแก้ไขใบสมัคร")
+                new_application = "BLOCKED_EVENT_STATUS"
+            else:
+                event.open_my_event()
+                if event.has_application(EVENT_NAME):
+                    record_case("EVT-009", "SKIP", "บัญชีสำหรับสมัครใหม่มีใบสมัครอยู่แล้ว")
                 else:
-                    record_case("EVT-010", "SKIP", "บัญชี QA ไม่มีใบสมัครสำหรับแก้ไข")
-            except (AssertionError, PlaywrightTimeoutError) as error:
-                capture(page, "EVT-010-failed")
-                record_case("EVT-010", "FAIL", f"ไม่สามารถยืนยันการแก้ไขใบสมัคร ({type(error).__name__}): {str(error)[:200]}")
+                    new_application = run_new_application(page, event, EVENT_NAME, POSITIONS)
+
+            # Do not edit an application created by a failed/uncertain negative test.
+            if new_application == "BLOCKED_EVENT_STATUS":
+                event.open()
+            elif new_application == "BLOCKED_UNCERTAIN_APPLICATION":
+                print(
+                    "[SAFETY GUARD] Application writes stopped. "
+                    "Continue with independent profile, search and logout tests.",
+                    flush=True
+                )
+                # Navigate away without answering or submitting a questionnaire.
+                event.open()
+            else:
+                # Update the application on the account which actually owns it.
+                try:
+                    if run_my_event_flow(page, event, EVENT_NAME):
+                        updated = run_update_event_flow(page, event, EVENT_NAME)
+                        if not updated:
+                            record_case("EVT-010", "SKIP", "ใบสมัครไม่มีตำแหน่งครบ 3 ลำดับที่แตกต่างกัน")
+                    else:
+                        record_case("EVT-010", "SKIP", "บัญชี QA ไม่มีใบสมัครสำหรับแก้ไข")
+                except (AssertionError, PlaywrightTimeoutError) as error:
+                    capture(page, "EVT-010-failed")
+                    record_case("EVT-010", "FAIL", f"ไม่สามารถยืนยันการแก้ไขใบสมัคร ({type(error).__name__}): {str(error)[:200]}")
+        except (AssertionError, PlaywrightTimeoutError) as error:
+            application_error = error
+            capture(page, "event-flow-failed")
+            print(f"[E2E] Event application interrupted: {type(error).__name__}: {str(error)[:300]}", flush=True)
+            # Never retry a potentially submitted application automatically.
+            event.open()
 
         account.logout_account()
 
@@ -1514,6 +1536,9 @@ def test_staff_complete_flow(
             page,
             "22-final-result"
         )
+
+        if application_error is not None:
+            raise AssertionError("Event application failed; independent checks completed") from application_error
 
         if new_application == "BLOCKED_UNCERTAIN_APPLICATION":
             # Independent modules have finished, but the full E2E

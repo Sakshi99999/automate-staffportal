@@ -790,14 +790,14 @@ class RegisterPage:
 
         record_case(
             case_id,
-            "SKIP",
+            "FAIL",
             "ดำเนินการเลือกไฟล์แล้ว "
             "แต่ยังไม่พบหลักฐานยืนยัน"
             "การอัปโหลดสำเร็จครบถ้วน"
         )
 
         self.safe_screenshot(
-            f"{case_id}-pending.png"
+            f"{case_id}-failed.png"
         )
 
     def upload_invalid_file(
@@ -835,7 +835,9 @@ class RegisterPage:
             timeout=15000
         )
 
-        return feedback.inner_text()
+        expect(feedback).to_have_text(message)
+
+        return feedback.inner_text().strip()
 
     def check_rejected_upload(self, case_id, locator, message, filename, mime, content):
         # Compare only newly displayed feedback; static upload hints are not errors.
@@ -847,7 +849,7 @@ class RegisterPage:
         def matches(value):
             value = " ".join(value.split())
             if message:
-                return message in value
+                return " ".join(message.split()) == value
             return bool(re.search(subject, value, re.I) and re.search(rejection, value, re.I))
 
         def visible_feedback():
@@ -1266,7 +1268,7 @@ class RegisterPage:
 
             record_case(
                 "REG-003",
-                "SKIP",
+                "FAIL",
                 "เลือกไฟล์รูปโปรไฟล์แล้ว "
                 "แต่ยังไม่สามารถยืนยัน"
                 "องค์ประกอบแสดงภาพตัวอย่างได้"
@@ -1492,8 +1494,7 @@ class RegisterPage:
 
         with self.checkpoint(
             "REG-010",
-            "ระบบเลือกที่อยู่เดียวกับบัตรประชาชน"
-            "และซ่อนส่วนกรอกที่อยู่ปัจจุบันได้ถูกต้อง"
+            'ระบบแสดงสถานะการเลือกที่อยู่เดียวกับบัตรประชาชน และซ่อนส่วนกรอกรายละเอียดที่อยู่ปัจจุบันเพิ่มเติม'
         ):
 
             self.check_visible(same)
@@ -1512,8 +1513,7 @@ class RegisterPage:
 
         with self.checkpoint(
             "REG-011",
-            "ระบบแสดงส่วนกรอกที่อยู่ปัจจุบัน "
-            "และระบุรายละเอียดที่อยู่ได้ถูกต้อง"
+            'ระบบแสดงส่วนกรอกข้อมูลที่อยู่ปัจจุบัน และสามารถระบุรายละเอียดที่อยู่ ตำบลหรือแขวง อำเภอหรือเขต จังหวัด และรหัสไปรษณีย์ได้ตรงตามข้อมูลทดสอบ'
         ):
 
             self.check_visible(different)
@@ -1823,9 +1823,12 @@ class RegisterPage:
 
             self.focus_field(field)
 
+            expect(self.page.get_by_text("เลขที่บัญชีนี้ถูกใช้ลงทะเบียนแล้ว", exact=True)).not_to_be_visible()
+
             field.fill(
                 duplicate_bank
             )
+            expect(field).to_have_value(duplicate_bank)
 
             field.press("Tab")
 
@@ -1834,8 +1837,7 @@ class RegisterPage:
         self.run_negative(
             "REG-008",
             action,
-            "ระบบแจ้งเตือนว่าเลขบัญชีธนาคาร"
-            "ถูกใช้ลงทะเบียนแล้ว"
+            'ระบบสามารถตรวจพบข้อมูลซ้ำ เช่น หมายเลขบัญชีธนาคารที่เคยใช้ลงทะเบียนในระบบ และแสดงข้อความแจ้งเตือนเพื่อป้องกันการใช้ข้อมูลซ้ำ'
         )
 
     # ==========================================
@@ -2197,6 +2199,13 @@ class RegisterPage:
             ""
         ).strip()
 
+        def visible_pdpa_warnings():
+            return set(self.page.evaluate(r"""() => Array.from(document.querySelectorAll('body *'))
+                .filter(el => !el.children.length && el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden')
+                .map(el => (el.innerText || el.textContent || '').trim())
+                .filter(s => s.length <= 300 && /(?:กรุณา|โปรด|ต้อง|please|required|must)/i.test(s) && /(?:ยอมรับ|ยินยอม|PDPA|consent|accept)/i.test(s))"""))
+
+        before = visible_pdpa_warnings()
         # Only click initial Submit.
         # Never click Confirm registration here.
 
@@ -2204,7 +2213,13 @@ class RegisterPage:
             self.submit_button
         )
 
-        self.page.wait_for_timeout(800)
+        deadline = time.monotonic() + 5
+        warnings = set()
+        while time.monotonic() < deadline:
+            warnings.update(visible_pdpa_warnings() - before)
+            if self.confirm_popup.is_visible():
+                break
+            self.page.wait_for_timeout(150)
 
         if expected_message:
 
@@ -2237,15 +2252,17 @@ class RegisterPage:
 
         if expected_message:
 
-            self.verify_upload_feedback(
+            actual_message = self.verify_upload_feedback(
                 expected_message
             )
 
             self.verify_consent_unchecked()
+            expect(self.confirm_popup).not_to_be_visible()
+            expect(self.page.get_by_role("heading", name="Mobile Phone Verification", exact=True)).not_to_be_visible()
 
             return (
-                "ระบบแสดงข้อความแจ้งเตือน"
-                "ให้ยอมรับ PDPA ก่อนส่งใบสมัคร"
+                f"ระบบแสดงข้อความแจ้งเตือน: {actual_message} "
+                "และไม่แสดงหน้าต่างยืนยันการส่งใบสมัคร"
             )
 
         native_missing = self.consent.evaluate("""
@@ -2264,11 +2281,18 @@ class RegisterPage:
         assert (
             native_missing
             or aria_invalid
+            or bool(warnings)
         ), "PDPA rejection evidence not detected"
 
         expect(
             self.confirm_popup
         ).not_to_be_visible()
+
+        self.verify_consent_unchecked()
+        expect(self.page.get_by_role("heading", name="Mobile Phone Verification", exact=True)).not_to_be_visible()
+
+        if warnings:
+            return "ระบบแสดงข้อความแจ้งเตือน: " + sorted(warnings)[0] + " และไม่แสดงหน้าต่างยืนยันการส่งใบสมัคร"
 
         return (
             "ระบบตรวจพบว่ายังไม่ยอมรับ PDPA "
@@ -2418,8 +2442,7 @@ class RegisterPage:
         self.run_negative(
             "REG-002",
             self.verify_empty_required_fields,
-            "ระบบตรวจพบช่องข้อมูลจำเป็น"
-            "ที่ยังไม่ได้กรอก"
+            'ระบบสามารถตรวจพบช่องข้อมูลจำเป็น ที่ยังไม่ได้ระบุค่า และแสดงสถานะการตรวจสอบข้อมูลตามเงื่อนไข'
         )
 
         # ======================================
@@ -2439,8 +2462,7 @@ class RegisterPage:
                 "email",
                 "invalid-email"
             ),
-            "ระบบตรวจพบว่าอีเมล"
-            "ไม่ตรงตามรูปแบบที่กำหนด"
+            'ระบบตรวจพบข้อมูลที่ไม่ตรงตามรูปแบบ เช่น อีเมลที่ไม่ถูกต้อง และแสดงสถานะหรือข้อความแจ้งเตือนข้อผิดพลาดของช่องข้อมูล'
         )
 
         # ======================================
@@ -2449,8 +2471,7 @@ class RegisterPage:
 
         with self.checkpoint(
             "REG-006",
-            "ข้อมูลส่วนบุคคลตรงกับข้อมูลทดสอบ "
-            "และไม่พบข้อผิดพลาดของช่องข้อมูลที่ตรวจสอบ"
+            'ระบบสามารถรับข้อมูลส่วนบุคคลตามรูปแบบที่กำหนด ค่าที่แสดงตรงกับข้อมูลทดสอบ และไม่พบข้อผิดพลาดในช่องข้อมูลที่ดำเนินการตรวจสอบ'
         ):
 
             self.fill_personal(
@@ -2501,8 +2522,7 @@ class RegisterPage:
 
         with self.checkpoint(
             "REG-012",
-            "ข้อมูลการศึกษาตรงกับข้อมูลทดสอบ "
-            "และไม่พบข้อผิดพลาดของช่องข้อมูล"
+            'ระบบสามารถรับข้อมูลสถานะการศึกษา ระดับการศึกษา และชื่อสถานศึกษา ได้ตรงตามข้อมูลทดสอบ โดยไม่พบข้อผิดพลาดของช่องข้อมูลที่ตรวจสอบ'
         ):
 
             self.fill_education()
@@ -2531,8 +2551,7 @@ class RegisterPage:
                 "accountNo",
                 "123"
             ),
-            "ระบบตรวจพบว่าเลขบัญชีธนาคาร"
-            "ไม่ตรงตามรูปแบบที่กำหนด"
+            'ระบบตรวจพบหมายเลขบัญชีธนาคารที่ไม่ครบตามจำนวนหลักที่กำหนด และแสดงสถานะหรือข้อความแจ้งเตือนข้อผิดพลาดของช่องข้อมูล'
         )
 
         # ======================================
@@ -2541,10 +2560,7 @@ class RegisterPage:
 
         with self.checkpoint(
             "REG-013",
-            "กรอกเลขบัญชีธนาคารครบ 10 หลัก "
-            "ค่าที่แสดงตรงกับข้อมูลทดสอบ "
-            "และไม่พบข้อความแจ้งเตือนเลขบัญชีซ้ำ"
-            "หรือข้อผิดพลาดของช่องข้อมูลขณะตรวจสอบ"
+            'ระบบสามารถรับหมายเลขบัญชีธนาคาร จำนวน 10 หลัก ค่าที่แสดงตรงกับข้อมูลทดสอบ และไม่พบข้อความแจ้งเตือนหมายเลขบัญชีซ้ำหรือผิดรูปแบบขณะดำเนินการตรวจสอบ'
         ):
 
             self.fill_bank(
@@ -2583,9 +2599,7 @@ class RegisterPage:
 
         with self.checkpoint(
             "REG-017",
-            "ข้อมูลทักษะภาษาและประสบการณ์ทำงาน"
-            "ตรงกับข้อมูลทดสอบ "
-            "และไม่พบข้อผิดพลาดของช่องข้อมูล"
+            'ระบบสามารถรับข้อมูลระดับภาษาอังกฤษ ประเภทบุคลิกภาพ MBTI ประสบการณ์ทำงาน ชื่อการทดสอบภาษา ประเภทภาษา และคะแนน ได้ตรงตามข้อมูลทดสอบ โดยไม่พบข้อผิดพลาดของช่องข้อมูลที่ตรวจสอบ'
         ):
 
             self.fill_language()
@@ -2652,11 +2666,10 @@ class RegisterPage:
 
         with self.checkpoint(
             "REG-021",
-            "ระบบแสดงข้อความยินยอม "
-            "สามารถกดยอมรับ PDPA "
-            "และแสดงสถานะยอมรับได้ถูกต้อง"
+            'ระบบแสดงรายละเอียดข้อความยินยอม PDPA ผู้ใช้งานสามารถกดปุ่มยอมรับได้ ระบบแสดงสถานะการยอมรับอย่างถูกต้อง และสามารถดำเนินการส่งใบสมัครได้เมื่อข้อมูลครบถ้วน'
         ):
 
+            self.verify_consent_unchecked()
             self.accept_pdpa()
 
             self.verify_consent_checked()

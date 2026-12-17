@@ -275,7 +275,7 @@ class EventListPage:
             if count == expected and not busy:
                 if stable_since is None:
                     stable_since = time.monotonic()
-                if time.monotonic() - stable_since >= 1.0 and time.monotonic() - started >= 2.0:
+                if time.monotonic() - stable_since >= 1.0 and time.monotonic() - started >= 3.0:
                     return count
             else:
                 stable_since = None
@@ -308,29 +308,35 @@ class EventListPage:
         )
         return [tuple(row) for row in rows]
 
-    def wait_for_snapshot(self, expected=None, timeout=15000):
-        # Require a settled list. For a filtered list, compare actual
-        # card identities AND status against the All Events baseline.
-        deadline = time.monotonic() + timeout / 1000
+    def wait_for_snapshot(self, expected=None, timeout=30000, fast_mismatch=False):
+        # Keep exact card identity/status comparison, including duplicates.
+        started = time.monotonic()
+        deadline = started + timeout / 1000
         stable_since = None
         previous = None
         last = []
-        started = time.monotonic()
+        target = Counter(expected) if expected is not None else None
         while time.monotonic() < deadline:
             busy = self.page.locator('[aria-busy="true"]:visible').count() > 0
             try:
                 last = self.event_card_snapshot()
                 actual = Counter(last)
-                matches = bool(last) if expected is None else actual == Counter(expected)
             except AssertionError:
-                matches = False
                 actual = None
-            if matches and not busy:
+            now = time.monotonic()
+            if actual is not None and not busy:
                 if actual != previous or stable_since is None:
-                    stable_since = time.monotonic()
-                if (time.monotonic() - stable_since >= 1.5
-                        and time.monotonic() - started >= 2.0):
+                    stable_since = now
+                stable = now - stable_since
+                matches = bool(last) if target is None else actual == target
+                if matches and stable >= 1.0 and now - started >= 2.0:
                     return last
+                # Only filters opt in. Never treat a mismatch as PASS.
+                # Allow extra settling time before rejecting a nonempty list.
+                if (fast_mismatch and target is not None and last
+                        and not matches and stable >= 3.0
+                        and now - started >= 8.0):
+                    break
             else:
                 stable_since = None
             previous = actual
@@ -338,7 +344,10 @@ class EventListPage:
         raise AssertionError(
             f"Event list did not settle or match expected cards; "
             f"expected={len(expected) if expected is not None else 'nonempty'}, "
-            f"actual={len(last)}"
+            f"actual={len(last)}; "
+            f"expected statuses={dict(Counter(row[0] for row in (expected or [])))}; "
+            f"observed statuses={dict(Counter(row[0] for row in last))}; "
+            f"elapsed={time.monotonic() - started:.1f}s"
         )
 
 
@@ -349,7 +358,7 @@ class EventListPage:
                 expected_message, exact=True
             ).filter(visible=True)).to_be_visible(timeout=15000)
         self.verify_event_list()
-        return "No visible Event Cards (0 results)"
+        return "ระบบไม่แสดงรายการงานที่ตรงกับคำค้นหา (0 รายการ)"
 
     def search_nonexistent_event(self, keyword, expected_message=""):
         self.select_filter("All Events")
@@ -384,8 +393,6 @@ class EventListPage:
             self.event_filter
         )
 
-        self.event_filter.click()
-
         self.event_filter.select_option(
             label=option
         )
@@ -408,33 +415,13 @@ class EventListPage:
         self.verify_filter_selection(option)
         assert baseline, "A nonempty All Events baseline is required"
         expected = baseline if option == "All Events" else [item for item in baseline if item[0] == option]
-        deadline = time.monotonic() + 15
-        stable_since = None
-        previous = None
-        last = []
-        while time.monotonic() < deadline:
-            last = self.event_card_snapshot()
-            statuses = Counter(status for status, _ in last)
-            busy = self.page.locator('[aria-busy="true"]:visible').count() > 0
-            if option == "All Events":
-                matches = bool(last) and set(statuses).issubset(set(self.FILTER_OPTIONS[1:]))
-            else:
-                matches = (all(status == option for status, _ in last)
-                           and (bool(last) or not expected))
-            if matches and not busy:
-                if statuses != previous or stable_since is None:
-                    stable_since = time.monotonic()
-                if time.monotonic() - stable_since >= 2:
-                    if not last and empty_message:
-                        expect(self.page.get_by_text(empty_message, exact=True).filter(visible=True)).to_be_visible(timeout=10000)
-                    self.verify_filter_selection(option)
-                    print(f"[FILTER] {option}: {dict(statuses)}; baseline count={len(expected)}", flush=True)
-                    return len(last)
-            else:
-                stable_since = None
-            previous = statuses
-            self.page.wait_for_timeout(200)
-        raise AssertionError(f"Filter {option}: observed statuses={dict(Counter(status for status, _ in last))}; baseline matching={len(expected)}")
+        print(f"[FILTER CHECK] {option}: expected {len(expected)} cards", flush=True)
+        actual = self.wait_for_snapshot(expected=expected, fast_mismatch=True)
+        if not actual and empty_message:
+            self.verify_validation_message(empty_message)
+        self.verify_filter_selection(option)
+        print(f"[FILTER] {option}: {len(actual)} matching cards", flush=True)
+        return len(actual)
 
 
     def reset_filter(self):
@@ -448,6 +435,25 @@ class EventListPage:
     # ======================================
     # EVT-005: OPEN EVENT DETAIL
     # ======================================
+
+    def get_target_event_status(self, event_name):
+        self.search_existing_event(event_name)
+        title = self.event_title(event_name)
+        expect(title).to_have_count(1)
+        status = title.evaluate(r"""el => {
+            const labels = ['Apply Now', 'Coming Soon', 'Closed'];
+            for (let node = el.parentElement; node && node !== document.body; node = node.parentElement) {
+                const text = node.innerText || '';
+                if (!/Date\s*:/i.test(text) || !/Venue\s*:/i.test(text) || !/Position\s*:/i.test(text)) continue;
+                const controls = [...node.querySelectorAll('button, a, [role=button]')]
+                    .filter(x => x.getClientRects().length && labels.includes(x.innerText.trim()));
+                if (controls.length === 1) return controls[0].innerText.trim();
+                break;
+            }
+            return '';
+        }""")
+        assert status in self.FILTER_OPTIONS[1:], "Cannot determine target event status"
+        return status
 
     def open_event(self, event_name):
 
@@ -668,9 +674,13 @@ class EventListPage:
     def verify_missing_first_rejected(self):
         first = self.position_fields()[0]
         expect(first).to_have_value("")
+        expect(self.submit_button).to_be_visible()
+        assert self.position_form_visible(), "Position form is not visible"
+        assert not self.questionnaire_radio.is_visible(), "Questionnaire already visible"
+        assert not self.homepage_button.is_visible(), "Completion already visible"
         self.require_write_permission()
         if self.submit_button.is_disabled():
-            return "Submit disabled when first desired position is missing"
+            return "ระบบปิดปุ่ม Submit เมื่อยังไม่ได้เลือกตำแหน่งอันดับที่ 1"
         configured = os.getenv("QA_EVENT_REQUIRED_MESSAGE", "").strip()
         pattern = re.compile(
             r"(?:กรุณา|โปรด|ต้อง|จำเป็น).{0,80}(?:เลือก|ระบุ).{0,80}ตำแหน่ง"
@@ -678,7 +688,7 @@ class EventListPage:
             r"|เลือกตำแหน่ง.{0,50}อย่างน้อย.{0,20}(?:1|หนึ่ง)"
             r"|(?:please|must|required).{0,80}(?:select|choose).{0,80}position"
             r"|select at least one position"
-            r"|(?:ตำแหน่ง|อันดับ).{0,40}(?:อันดับที่\\s*1|แรก|ที่\\s*1).{0,30}(?:จำเป็น|ต้อง|กรุณา)"
+            r"|(?:ตำแหน่ง|อันดับ).{0,40}(?:อันดับที่\s*1|แรก|ที่\s*1).{0,30}(?:จำเป็น|ต้อง|กรุณา)"
             r"|(?:first|1st).{0,40}position.{0,30}(?:required|missing)",
             re.IGNORECASE
         )
@@ -719,20 +729,20 @@ class EventListPage:
                         "final submission not attempted for safety"
                     )
                 if first.evaluate("el => el.__qaInvalidObserved === true && el.validity.valueMissing"):
-                    return "Browser native validation blocked the missing first position"
+                    return "ระบบตรวจสอบว่าตำแหน่งอันดับที่ 1 ยังไม่ได้เลือก และไม่อนุญาตให้ดำเนินการต่อ"
                 if dialogs:
                     kind, message = dialogs[-1]
                     if kind == "alert" and (
                         message.strip() == configured if configured
                         else pattern.search(message)
                     ):
-                        return f"Position validation alert: {message}"
+                        return f"ระบบแจ้งเตือน: {message.strip()}"
                     raise AssertionError(
                         "Unexpected dialog after missing-first-position submit"
                     )
                 new_messages = messages() - before
                 if new_messages:
-                    return "Position validation: " + next(iter(new_messages))
+                    return "ระบบแจ้งเตือน: " + next(iter(new_messages)).strip()
                 if self.submit_button.is_disabled():
                     # A temporarily disabled button during an API call
                     # is not evidence of rejection.
@@ -783,7 +793,8 @@ class EventListPage:
             timeout=15000
         )
 
-        return error.inner_text()
+        expect(error).to_have_text(message)
+        return error.inner_text().strip()
 
     # ======================================
     # EVT-008: PDPA CONSENT

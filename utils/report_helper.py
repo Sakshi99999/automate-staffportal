@@ -16,7 +16,6 @@ from collections import Counter
 import pytest
 
 from openpyxl import Workbook
-from openpyxl.drawing.image import Image as ExcelImage
 from openpyxl.chart import DoughnutChart, Reference
 from openpyxl.chart.series import DataPoint
 
@@ -976,44 +975,8 @@ def create_evidence_sheet(workbook):
                 3
             ).hyperlink = relative_path
 
-            try:
-
-                image = ExcelImage(
-                    str(image_path)
-                )
-
-                scale = min(
-                    620 / image.width,
-                    340 / image.height,
-                    1
-                )
-
-                image.width = int(
-                    image.width * scale
-                )
-
-                image.height = int(
-                    image.height * scale
-                )
-
-                sheet.add_image(
-                    image,
-                    f"D{row}"
-                )
-
-                sheet.row_dimensions[
-                    row
-                ].height = (
-                    image.height * 0.75 + 12
-                )
-
-            except Exception:
-
-                sheet.cell(
-                    row,
-                    4,
-                    "Image preview unavailable"
-                )
+            sheet.cell(row, 4, "เปิดภาพจากโฟลเดอร์ evidence")
+            sheet.cell(row, 4).hyperlink = relative_path
 
     # Preserve image row heights.
 
@@ -1050,6 +1013,44 @@ def create_evidence_sheet(workbook):
 # GENERATE EXCEL
 # ==========================================
 
+def embed_checkpoint_images(workbook):
+    from io import BytesIO
+    from PIL import Image as PILImage
+    from openpyxl.drawing.image import Image as ExcelImage
+    from openpyxl.styles import Font, PatternFill, Alignment
+    for name in ("Checkpoint Report", "Failed Checkpoints"):
+        if name not in workbook.sheetnames:
+            continue
+        sheet = workbook[name]
+        sheet.cell(1, 8, "Screenshot Evidence")
+        sheet.cell(1, 8).font = Font(name="Tahoma", bold=True, color="FFFFFF")
+        sheet.cell(1, 8).fill = PatternFill("solid", fgColor="172554")
+        sheet.cell(1, 8).alignment = Alignment(horizontal="center", wrap_text=True)
+        sheet.column_dimensions["H"].width = 40
+        for row in range(2, sheet.max_row + 1):
+            cid, status = sheet.cell(row, 1).value, sheet.cell(row, 7).value
+            if cid not in TEST_CASES:
+                continue
+            paths = checkpoint_paths(cid, status)
+            if not paths:
+                sheet.cell(row, 8, "—" if status == "NOT EXECUTED" else "ไม่มีภาพที่ตรงกับ Test Case ID")
+                continue
+            # One compressed thumbnail per checkpoint; all originals remain in HTML.
+            try:
+                with PILImage.open(REPORT_DIR / paths[0]) as source:
+                    image = source.convert("RGB")
+                    image.thumbnail((260, 140))
+                    buffer = BytesIO()
+                    image.save(buffer, format="JPEG", quality=75)
+                    buffer.seek(0)
+                sheet.add_image(ExcelImage(buffer), f"H{row}")
+                sheet.row_dimensions[row].height = max(sheet.row_dimensions[row].height or 0, image.height * .75 + 8)
+            except (OSError, ValueError):
+                sheet.cell(row, 8, "ไม่สามารถอ่านภาพหลักฐานได้")
+        if sheet.auto_filter.ref:
+            sheet.auto_filter.ref = f"A1:H{sheet.max_row}"
+
+
 def generate_excel(summary):
 
     workbook = Workbook()
@@ -1075,6 +1076,7 @@ def generate_excel(summary):
         workbook,
         STEP_RESULTS
     )
+    embed_checkpoint_images(workbook)
 
     workbook.active = 0
 
@@ -1168,6 +1170,9 @@ def metric_cards(summary, scripts=False):
         ("FAIL", summary["failed"], "#DC2626"),
         ("Pass Rate", rate_text(summary, "pass_rate"), "#16A34A")
     ]
+    if not scripts:
+        metrics.insert(0, ("Total Test Cases", summary["total"], "#304FC9"))
+        metrics.extend([("NOT EXECUTED", summary["not_executed"], "#64748B"), ("Execution Rate", rate_text(summary, "execution_rate"), "#304FC9")])
     return (
         '<div class="metrics">' +
         "".join(
@@ -1212,42 +1217,42 @@ def status_chart(summary, scripts=False):
 # HTML CHECKPOINT TABLE
 # ==========================================
 
-def checkpoint_table(results):
-    results = [result for result in results if result["status"] in ("PASS", "FAIL")]
+def checkpoint_paths(case_id, status):
+    if status == "NOT EXECUTED":
+        return []
+    pattern = re.compile(r"(?<![A-Za-z0-9])" + re.escape(case_id) + r"(?![A-Za-z0-9])", re.I)
+    paths = sorted({path for result in TEST_RESULTS
+                    for path in result.get("evidence", [])
+                    if pattern.search(Path(path).name) and (REPORT_DIR / path).is_file()})
+    return paths
 
-    rows = []
 
-    for index, result in enumerate(
-        results,
-        start=1
-    ):
-
-        rows.append([
-            escape(index),
-            escape(result["test_id"]),
-            escape(result["module"]),
-            escape(
-                result.get("type", "Unknown")
-            ),
-            escape(result["scenario"]),
-            escape(result["expected"]),
-            escape(result.get("actual", "")),
-            status_badge(result["status"])
-        ])
-
-    return html_table(
-        [
-            "No.",
-            "Test Case ID",
-            "Module",
-            "Test Type",
-            "Test Scenario",
-            "Expected Result",
-            "Actual Result",
-            "Status"
-        ],
-        rows
+def checkpoint_evidence(case_id, status):
+    if status == "NOT EXECUTED":
+        return "—"
+    paths = checkpoint_paths(case_id, status)
+    if not paths:
+        return "ไม่มีภาพที่ตรงกับ Test Case ID"
+    return "".join(
+        f'<a href="{escape(path)}" target="_blank" rel="noopener" '
+        f'title="{escape(Path(path).name)}"><img src="{escape(path)}" '
+        f'alt="{escape(Path(path).name)}" loading="lazy" '
+        'style="width:140px;max-width:100%;height:auto;display:block;margin:4px 0;border-radius:4px"></a>'
+        for path in paths
     )
+
+
+def checkpoint_table(results):
+    headers = ["Test Case ID", "Test Scenario", "Test Condition", "Test Data", "Expected Result", "Actual Result", "Status", "Screenshot Evidence"]
+    sections = []
+    for module in dict.fromkeys(r["module"] for r in results):
+        rows = []
+        for r in results:
+            if r["module"] != module:
+                continue
+            rows.append([escape(r[k]) for k in ("test_id", "scenario", "condition", "test_data", "expected", "actual")] + [status_badge(r["status"]), checkpoint_evidence(r["test_id"], r["status"])])
+        sections.append(f"<h3>{escape(module)}</h3>" + html_table(headers, rows))
+    return "".join(sections) or "<p>No results recorded.</p>"
 
 
 # ==========================================
@@ -1735,6 +1740,7 @@ def generate_html(summary):
 
     <section>
         <h2>04. Detailed Test Case Results</h2>
+        <p>PASS: ผลการตรวจสอบผ่านตามเงื่อนไขที่ชุดคำสั่งตรวจสอบจริง | FAIL: ผลการตรวจสอบไม่ผ่านหรือไม่สามารถยืนยันได้ | NOT EXECUTED: ยังไม่ได้ทดสอบ</p>
         {checkpoint_table(results)}
     </section>
 
@@ -1778,10 +1784,6 @@ def generate_html(summary):
         {step_table()}
     </section>
 
-    <section>
-        <h2>09. Screenshot Evidence</h2>
-        {evidence_gallery()}
-    </section>
 
     </main>
 
@@ -1835,8 +1837,8 @@ def pytest_sessionfinish(
 
     generators = [
         ("JSON", generate_json),
-        ("Excel", generate_excel),
-        ("HTML", generate_html)
+        ("HTML", generate_html),
+        ("Excel", generate_excel)
     ]
 
     for name, generator in generators:

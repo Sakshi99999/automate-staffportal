@@ -248,13 +248,14 @@ class AccountFlow:
 
         try:
 
-            action()
+            observed = action()
 
         except (
             AssertionError,
             PlaywrightTimeoutError
         ) as error:
 
+            print(f"[OTP CHECK FAILED] {case_id}: {type(error).__name__}", flush=True)
             self.capture(
                 f"{case_id}-failed"
             )
@@ -277,7 +278,7 @@ class AccountFlow:
             record_case(
                 case_id,
                 "PASS",
-                actual
+                observed if isinstance(observed, str) else actual
             )
 
             return True
@@ -349,16 +350,16 @@ class AccountFlow:
     def verify_otp_request(self):
 
         self.otp.verify_modal_visible()
+        print("[OTP CHECK] Modal and six inputs visible", flush=True)
 
-        self.otp.get_reference()
+        assert self.otp.get_reference(), "OTP reference is empty"
+        print("[OTP CHECK] Reference present", flush=True)
 
         expect(
             self.otp.otp_inputs
         ).to_have_count(6)
 
-        expect(
-            self.otp.countdown
-        ).to_be_visible()
+        self.otp.verify_active_countdown()
 
         self.capture(
             "LOG-005-otp-request"
@@ -376,6 +377,16 @@ class AccountFlow:
             self.otp.fill_otp("123")
 
             self.otp.verify_incomplete_otp()
+            message = self.otp.verify_error_message(
+                self.otp.INCOMPLETE_MESSAGE
+            ).strip()
+            assert message == self.otp.INCOMPLETE_MESSAGE, (
+                "Unexpected incomplete OTP message"
+            )
+            return (
+                f"เมื่อกดปุ่ม Verify Account ระบบแสดงข้อความแจ้งเตือน '{message}' "
+                "โดยยังคงแสดงหน้าต่างยืนยันรหัส OTP และไม่อนุญาตให้เข้าสู่ระบบ"
+            )
 
         self.otp_checkpoint(
             "LOG-006",
@@ -414,8 +425,13 @@ class AccountFlow:
 
             self.otp.click_verify()
 
-            self.otp.verify_invalid_otp(
+            message = self.otp.verify_invalid_otp(
                 expected_message
+            ).strip()
+            return (
+                "ระบบปฏิเสธรหัส OTP ที่ไม่ถูกต้อง "
+                f"แสดงข้อความแจ้งเตือน '{message}' "
+                "และไม่อนุญาตให้เข้าสู่ระบบ"
             )
 
         self.otp_checkpoint(
@@ -451,15 +467,13 @@ class AccountFlow:
             passed = self.otp_checkpoint(
                 "LOG-005",
                 self.verify_otp_request,
-                "ระบบแสดงหน้าต่างยืนยันหมายเลข"
-                "โทรศัพท์ พร้อมช่องกรอกรหัส OTP "
-                "จำนวน 6 หลัก หมายเลข Reference "
-                "และข้อความนับถอยหลัง"
+                "ระบบแสดงหน้าต่าง Mobile Phone Verification พร้อมช่องกรอก OTP จำนวน 6 หลัก "
+                "หมายเลขอ้างอิง Reference และระยะเวลานับถอยหลังตามที่กำหนด"
             )
 
-            assert passed, (
-                "OTP modal verification failed"
-            )
+            if not passed:
+                print("[OTP CHECK] LOG-005 failed; checking whether login can continue", flush=True)
+                self.otp.verify_modal_visible()
 
         else:
 
@@ -591,9 +605,8 @@ class AccountFlow:
             record_case(
                 "LOG-010",
                 "PASS",
-                "ระบบยืนยันรหัส OTP ที่ถูกต้อง "
-                "ปิดหน้าต่างยืนยันตัวตน "
-                "และแสดงเมนูผู้ใช้งานสำเร็จ"
+                "ระบบยืนยันรหัส OTP สำเร็จ ปิดหน้าต่างยืนยันตัวตน นำผู้ใช้งานเข้าสู่ระบบ "
+                "และแสดงเมนูสำหรับผู้ใช้งานได้ถูกต้อง"
             )
 
             print(
@@ -841,6 +854,9 @@ class AccountFlow:
             )
 
             if self.account_type == "register":
+
+                for index in range(1, 22):
+                    record_case(f"REG-{index:03d}", "SKIP", "บัญชีลงทะเบียนใหม่มีอยู่แล้ว ต้องใช้บัญชี QA ใหม่เพื่อทดสอบการลงทะเบียน")
 
                 record_case(
                     "REG-022",

@@ -11,7 +11,7 @@ from playwright.sync_api import Page, expect
 
 class OTPModal:
 
-    OTP_DURATION_SECONDS = 100
+    OTP_DURATION_SECONDS = 120
     RESEND_COOLDOWN_SECONDS = 60
 
     INCOMPLETE_MESSAGE = (
@@ -144,57 +144,22 @@ class OTPModal:
     # ======================================
 
     def get_remaining_seconds(self):
-
-        expect(
-            self.countdown
-        ).to_be_visible()
-
-        text = self.countdown.inner_text()
-
-        match = re.search(
-            r"(\d{2}):(\d{2})",
-            text
-        )
-
-        if not match:
-
-            if self.expired_message.is_visible():
-
-                return 0
-
-            raise AssertionError(
-                "OTP countdown not found"
-            )
-
-        minutes = int(match.group(1))
-
-        seconds = int(match.group(2))
-
+        # Accept a visible timer with either one or two minute digits.
+        timer = self.dialog.get_by_text(
+            re.compile(r"(?:รหัส OTP จะหมดอายุใน|OTP.*(?:expire|remaining))\s*[:：]?\s*\d{1,2}:\d{2}", re.I)
+        ).filter(visible=True)
+        expect(timer.first).to_be_visible(timeout=15000)
+        text = timer.first.inner_text()
+        match = re.search(r"(\d{1,2}):(\d{2})", text)
+        assert match, "OTP countdown not found"
+        minutes, seconds = map(int, match.groups())
+        assert 0 <= seconds < 60, "Invalid countdown seconds"
         return minutes * 60 + seconds
 
     def verify_active_countdown(self):
-
-        expect(
-            self.countdown
-        ).to_have_text(
-            re.compile(
-                r"รหัส OTP จะหมดอายุใน \d{2}:\d{2}"
-            ),
-            timeout=15000
-        )
-
         remaining = self.get_remaining_seconds()
-
-        assert (
-            0 < remaining <= self.OTP_DURATION_SECONDS
-        ), "Invalid OTP countdown"
-
-        print(
-            f"[OTP] Countdown verified: "
-            f"{remaining} seconds remaining",
-            flush=True
-        )
-
+        assert 0 < remaining <= self.OTP_DURATION_SECONDS, "Invalid OTP countdown range"
+        print(f"[OTP] Countdown verified: {remaining} seconds remaining", flush=True)
         return remaining
 
     # ======================================
@@ -372,17 +337,20 @@ class OTPModal:
 
     def verify_error_message(self, message):
 
-        error = self.dialog.get_by_role(
-            "alert"
-        ).filter(
-            has_text=message
+        # Match the complete warning, not a substring of another alert.
+        expected = " ".join(message.split())
+        if not expected:
+            raise ValueError("Expected OTP message must not be empty")
+
+        pattern = re.compile(
+            r"^\s*" + r"\s+".join(re.escape(part) for part in expected.split()) + r"\s*$"
         )
-
-        expect(
-            error
-        ).to_be_visible(timeout=15000)
-
-        return error.inner_text()
+        error = self.dialog.get_by_role("alert").filter(has_text=pattern)
+        expect(error).to_be_visible(timeout=15000)
+        expect(error).to_have_text(expected)
+        actual = error.inner_text().strip()
+        assert " ".join(actual.split()) == expected, "Unexpected OTP warning"
+        return actual
 
     def verify_invalid_otp(
         self,
@@ -413,7 +381,11 @@ class OTPModal:
             self.reference
         ).to_be_visible()
 
-        return self.reference.inner_text().strip()
+        text = self.reference.inner_text().strip()
+        assert re.fullmatch(r"Reference:\s*\S.*", text), (
+            "OTP reference value is missing"
+        )
+        return text
 
     # ======================================
     # OTP EXPIRATION - REAL MODE

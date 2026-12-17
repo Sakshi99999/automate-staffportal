@@ -1,3 +1,4 @@
+
 import re
 
 from playwright.sync_api import Page, expect
@@ -156,7 +157,9 @@ class LoginPage:
             timeout=10000
         )
 
-        return error.inner_text()
+        expect(error).to_have_text(message)
+
+        return error.inner_text().strip()
 
     def verify_otp_not_opened(self):
 
@@ -235,17 +238,29 @@ class LoginPage:
             "Test data unexpectedly became valid"
         )
 
-        message = expected_message or (
+        message = expected_message.strip() or (
             self.REPEATED_DIGITS_MESSAGE
             if repeated
             else self.INVALID_LENGTH_MESSAGE
         )
 
+        self.verify_otp_not_opened()
+
+        expect(
+            self.user_menu
+        ).not_to_be_visible()
+
         self.click_login()
 
-        return self.verify_login_rejected(
+        actual_message = self.verify_login_rejected(
             message
         )
+
+        assert actual_message == message, (
+            "ข้อความแจ้งเตือนไม่ตรงตามที่คาดหวัง"
+        )
+
+        return actual_message
 
     # ======================================
     # LOG-002

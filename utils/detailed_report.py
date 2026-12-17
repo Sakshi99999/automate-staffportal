@@ -273,7 +273,8 @@ def create_checkpoint_summary(workbook, summary, step_results):
         ["Planned Test Cases", planned, "จำนวน Test Case ใน Catalog"],
         ["Coverage", f"{executed}/{planned}", "Evaluated / Planned"],
         ["Execution Rate", executed / planned if planned else "N/A", execution_formula(summary)],
-        ["Report Scope", "PASS / FAIL", "Full execution data is retained in JSON"]
+        ["NOT EXECUTED", planned - executed, "ยังไม่ได้ดำเนินการทดสอบ"],
+        ["Report Scope", "All statuses", "Full checkpoint data"]
     ]:
         sheet.append(row)
     style_table(sheet, [32, 26, 80], auto_filter=False)
@@ -351,70 +352,14 @@ def create_group_summary(workbook, title, label, summaries, key, index):
 # CHECKPOINT REPORT HEADERS
 # ==========================================
 
-REPORT_HEADERS = [
-    "No.",
-    "Test Case ID",
-    "Module",
-    "Test Type",
-    "Test Scenario",
-    "Expected Result",
-    "Actual Result",
-    "Status"
-]
-
-REPORT_WIDTHS = [
-    8,
-    18,
-    32,
-    22,
-    48,
-    55,
-    65,
-    22
-]
+REPORT_HEADERS = ["Test Case ID", "Test Scenario", "Test Condition", "Test Data", "Expected Result", "Actual Result", "Status"]
+REPORT_WIDTHS = [17, 38, 42, 28, 65, 65, 20]
 
 
-# ==========================================
-# CHECKPOINT REPORT
-# ==========================================
-
-def append_case(
-    sheet,
-    index,
-    result
-):
-
-    sheet.append([
-        index,
-        result["test_id"],
-        result["module"],
-        result.get("type", "Unknown"),
-        result["scenario"],
-        result["expected"],
-        result.get("actual", ""),
-        result["status"]
-    ])
-
-    # Treat text as literal values.
-    # Prevent formula interpretation in log text.
-
-    row = sheet.max_row
-
-    for column in range(
-        2,
-        9
-    ):
-
-        cell = sheet.cell(
-            row,
-            column
-        )
-
-        if isinstance(
-            cell.value,
-            str
-        ):
-
+def append_case(sheet, index, result):
+    sheet.append([result["test_id"], result["scenario"], result.get("condition", ""), result.get("test_data", ""), result["expected"], result.get("actual", ""), result["status"]])
+    for cell in sheet[sheet.max_row]:
+        if isinstance(cell.value, str):
             cell.data_type = "s"
 
 
@@ -447,10 +392,10 @@ def create_checkpoint_report(
     style_table(
         sheet,
         REPORT_WIDTHS,
-        row_height=65
+        row_height=100
     )
 
-    sheet.freeze_panes = "E2"
+    sheet.freeze_panes = "B2"
 
     return sheet
 
@@ -493,12 +438,12 @@ def create_failed_checkpoints(
     style_table(
         sheet,
         REPORT_WIDTHS,
-        row_height=65
+        row_height=100
     )
 
     if not failed_cases:
 
-        sheet.merge_cells("A2:H2")
+        sheet.merge_cells("A2:G2")
 
         sheet["A2"] = (
             "No failed test cases recorded."
@@ -547,10 +492,10 @@ def add_detailed_report(workbook, step_results):
     create_checkpoint_summary(workbook, summary, step_results)
     create_module_summary(workbook, summarize_modules(all_results))
     create_test_type_summary(workbook, all_results)
-    create_checkpoint_report(workbook, results)
+    create_checkpoint_report(workbook, all_results)
     create_failed_checkpoints(workbook, results)
     if "Pending Checkpoints" in workbook.sheetnames:
         del workbook["Pending Checkpoints"]
     workbook.active = 0
-    print("[REPORT] PASS/FAIL detailed report generated", flush=True)
+    print("[REPORT] Full checkpoint report generated", flush=True)
     return summary

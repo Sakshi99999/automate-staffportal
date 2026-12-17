@@ -3,6 +3,8 @@
 # PROFILE MANAGEMENT PAGE
 # ==========================================
 
+import os
+
 from playwright.sync_api import Page, expect
 
 from config import SAFE_MODE, SCREENSHOT_DIR
@@ -221,6 +223,16 @@ class ProfilePage:
 
         nickname.press("Tab")
 
+        expect(nickname).to_have_value(str(value))
+        if str(value).strip():
+            expect(nickname).not_to_have_attribute("aria-invalid", "true")
+            assert nickname.evaluate("el => el.validity.valid"), (
+                "ชื่อเล่นไม่ผ่านการตรวจสอบรูปแบบข้อมูล"
+            )
+            message = os.getenv("QA_PROFILE_REQUIRED_MESSAGE", "").strip()
+            if message:
+                expect(self.page.get_by_text(message, exact=True).filter(visible=True)).not_to_be_visible()
+
         return nickname.input_value()
 
     def fill_field(self, name, value):
@@ -305,7 +317,8 @@ class ProfilePage:
             timeout=15000
         )
 
-        return error.inner_text()
+        expect(error).to_have_text(message)
+        return error.inner_text().strip()
 
     def verify_nickname_invalid(self):
 
@@ -319,18 +332,21 @@ class ProfilePage:
     def verify_required_nickname(self):
         nickname = self.nickname_field()
         expect(nickname).to_have_value("")
-        message = __import__("os").getenv("QA_PROFILE_REQUIRED_MESSAGE", "").strip()
+        expect(nickname).to_be_editable()
+        message = os.getenv("QA_PROFILE_REQUIRED_MESSAGE", "").strip()
         for _ in range(15):
+            if message:
+                feedback = self.page.get_by_text(message, exact=True).filter(visible=True)
+                if feedback.count() == 1:
+                    return "ระบบแสดงข้อความแจ้งเตือน: " + self.verify_validation_message(message)
             if self.save_button.is_disabled():
-                return "Save Changes disabled for empty required nickname"
-            if nickname.evaluate("el => el.validity.valueMissing"):
-                return "Native validation marks nickname as required and missing"
+                return "ระบบปิดปุ่ม Save Changes เมื่อไม่ได้กรอกชื่อเล่น"
+            if nickname.evaluate("el => el.willValidate && el.validity.valueMissing"):
+                return "ระบบตรวจพบว่าช่องชื่อเล่นที่จำเป็นยังไม่ได้กรอก"
             if nickname.get_attribute("aria-invalid") == "true":
-                return "Nickname marked aria-invalid"
-            if message and self.page.get_by_text(message, exact=True).filter(visible=True).count():
-                return "Required nickname validation message displayed"
+                return "ระบบระบุว่าข้อมูลในช่องชื่อเล่นไม่ถูกต้อง"
             self.page.wait_for_timeout(200)
-        raise AssertionError("Empty nickname: no native, ARIA, configured message or disabled Save evidence")
+        raise AssertionError("ไม่พบหลักฐานการตรวจสอบชื่อเล่นว่าง")
 
     def verify_save_disabled(self):
 
@@ -356,11 +372,14 @@ class ProfilePage:
             flush=True
         )
 
+        expected_nickname = self.get_nickname()
+
         self.click_visible(
             self.save_button
         )
 
         self.verify_save_success()
+        self.verify_nickname(expected_nickname)
 
     def verify_save_success(self):
 

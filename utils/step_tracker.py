@@ -192,9 +192,10 @@ def build_case_results(step_results):
 
             for match in matches:
 
+                if match["status"] != status:
+                    continue
                 message = (
-                    f"[{match['status']}] "
-                    f"{match['actual']}"
+                    match["actual"]
                 )
 
                 if message not in actual_messages:
@@ -210,10 +211,23 @@ def build_case_results(step_results):
                 "ยังไม่มีผลการทดสอบที่บันทึกไว้"
             )
 
+        recorded_status = status
+        observed_actual = actual
+        if status == "SKIP":
+            status = "NOT EXECUTED"
+        # Strict reporting acceptance: preserve the observed result and raw status.
+        wording_mismatch = status == "PASS" and actual.strip() != case["expected"].strip()
+
         results.append({
             "test_id": case_id,
             "module": case["module"],
             "scenario": case["scenario"],
+            "condition": case.get("condition", ""),
+            "test_data": case.get("test_data", ""),
+            "recorded_status": recorded_status,
+            "wording_mismatch": wording_mismatch,
+            "report_failure_reason": "",
+            "observed_actual": observed_actual,
             "expected": case["expected"],
             "type": case.get("type", ""),
             "actual": actual,
