@@ -1,0 +1,328 @@
+
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport"
+              content="width=device-width,
+                       initial-scale=1">
+        <title>
+            EXPOPASS Automation Report
+        </title>
+        <style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        background: #F1F5F9;
+        color: #172554;
+        font-family: Tahoma, Arial, sans-serif;
+        font-size: 14px;
+    }
+
+    header {
+        background: #172554;
+        color: white;
+        padding: 36px;
+    }
+
+    header h1 {
+        margin: 0 0 12px;
+        font-size: 30px;
+    }
+
+    header p {
+        margin: 6px 0;
+        color: #CBD5E1;
+    }
+
+    main {
+        max-width: 1600px;
+        margin: auto;
+        padding: 24px;
+    }
+
+    section {
+        background: white;
+        border: 1px solid #E2E8F0;
+        border-radius: 12px;
+        padding: 24px;
+        margin-bottom: 24px;
+    }
+
+    h2 {
+        margin-top: 0;
+        font-size: 21px;
+    }
+
+    .metrics {
+        display: grid;
+        grid-template-columns:
+            repeat(auto-fit, minmax(130px, 1fr));
+        gap: 14px;
+        margin-bottom: 24px;
+    }
+
+    .metric {
+        border: 1px solid #E2E8F0;
+        border-radius: 10px;
+        padding: 18px;
+        background: #F8FAFC;
+    }
+
+    .metric strong {
+        display: block;
+        margin-top: 10px;
+        font-size: 30px;
+    }
+
+    .chart-layout {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 40px;
+        margin: 30px 0;
+    }
+
+    .donut {
+        width: 230px;
+        height: 230px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+    }
+
+    .donut-center {
+        width: 165px;
+        height: 165px;
+        border-radius: 50%;
+        background: white;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .donut-center strong {
+        font-size: 42px;
+    }
+
+    .legend {
+        min-width: 220px;
+    }
+
+    .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 0;
+    }
+
+    .legend-item b {
+        margin-left: auto;
+    }
+
+    .dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 3px;
+    }
+
+    .formula {
+        background: #F8FAFC;
+        border-left: 4px solid #304FC9;
+        padding: 16px;
+        margin: 12px 0;
+    }
+
+    .table-wrap {
+        overflow-x: auto;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+    }
+
+    th {
+        background: #172554;
+        color: white;
+        text-align: left;
+        padding: 14px;
+    }
+
+    td {
+        padding: 12px;
+        border-bottom: 1px solid #E2E8F0;
+        vertical-align: top;
+        overflow-wrap: anywhere;
+    }
+
+    tr:nth-child(even) {
+        background: #F8FAFC;
+    }
+
+    .status {
+        display: inline-block;
+        padding: 6px 10px;
+        border-radius: 5px;
+        font-weight: bold;
+        white-space: nowrap;
+    }
+
+    .gallery {
+        display: grid;
+        grid-template-columns:
+            repeat(auto-fit, minmax(260px, 1fr));
+        gap: 20px;
+    }
+
+    .evidence-card {
+        border: 1px solid #E2E8F0;
+        border-radius: 10px;
+        padding: 12px;
+        overflow: hidden;
+    }
+
+    .evidence-card img {
+        width: 100%;
+        height: 220px;
+        object-fit: contain;
+        background: #F1F5F9;
+        border-radius: 6px;
+    }
+
+    .evidence-card b,
+    .evidence-card small {
+        display: block;
+        margin-top: 10px;
+        overflow-wrap: anywhere;
+    }
+
+    .muted {
+        color: #64748B;
+    }
+
+    footer {
+        text-align: center;
+        padding: 24px;
+        color: #64748B;
+    }
+
+    @media print {
+        body {
+            background: white;
+        }
+
+        section {
+            break-inside: avoid;
+        }
+    }
+    </style>
+    </head>
+
+    <body>
+
+    <header>
+        <h1>EXPOPASS Automation Report</h1>
+        <p>Staff Portal | Development Environment</p>
+        <p>Run ID: 20261217_110439_511050</p>
+        <p>Generated: 17/12/2026 11:07:49</p>
+    </header>
+
+    <main>
+
+    <section>
+        <h2>01. Test Execution Summary</h2>
+
+        <div class="metrics"><div class="metric"><div>Total Test Cases</div><strong style="color:#304FC9">51</strong></div><div class="metric"><div>Total Executed</div><strong style="color:#304FC9">21</strong></div><div class="metric"><div>PASS</div><strong style="color:#16A34A">20</strong></div><div class="metric"><div>FAIL</div><strong style="color:#DC2626">1</strong></div><div class="metric"><div>Pass Rate</div><strong style="color:#16A34A">95.24%</strong></div><div class="metric"><div>NOT EXECUTED</div><strong style="color:#64748B">30</strong></div><div class="metric"><div>Execution Rate</div><strong style="color:#304FC9">41.18%</strong></div></div>
+
+        <div class="chart-layout"><div class="donut" style="background:conic-gradient(#16A34A 0% 95.238095%, #DC2626 95.238095% 100%)"><div class="donut-center"><strong>21</strong><small>Executed Cases</small></div></div><div class="legend"><div class="legend-item"><span class="dot" style="background:#16A34A"></span><span>PASS</span><b>20</b></div><div class="legend-item"><span class="dot" style="background:#DC2626"></span><span>FAIL</span><b>1</b></div></div></div>
+
+        <div class="formula">
+            <b>Pass Rate</b>
+            <p>PASS / (PASS + FAIL) × 100</p>
+            <strong>
+                20 / (20 + 1) × 100 = 95.24% (20/21)
+            </strong>
+        </div>
+
+        <div class="formula">
+            <b>Execution Rate</b>
+            <p>(PASS + FAIL) / Planned Test Cases × 100</p>
+            <strong>
+                (20 + 1) / 51 × 100 = 41.18% (21/51)
+            </strong>
+        </div>
+
+        <p class="muted">
+            Only evaluated cases are listed. Coverage is calculated against the full test catalog. Full execution data is retained in JSON.
+        </p>
+    </section>
+
+    <section>
+        <h2>02. Module Summary</h2>
+        <div class="table-wrap"><table><thead><tr><th>Module</th><th>Total Executed</th><th>PASS</th><th>FAIL</th><th>Pass Rate</th><th>Coverage</th><th>Execution Rate</th></tr></thead><tbody><tr><td>Login &amp; OTP Verification</td><td>10</td><td>10</td><td>0</td><td>100.00%</td><td>10/10</td><td>100.00%</td></tr><tr><td>Registration</td><td>0</td><td>0</td><td>0</td><td>N/A</td><td>0/22</td><td>0.00%</td></tr><tr><td>Profile Management</td><td>6</td><td>6</td><td>0</td><td>100.00%</td><td>6/6</td><td>100.00%</td></tr><tr><td>Event List &amp; Apply Event</td><td>5</td><td>4</td><td>1</td><td>80.00%</td><td>5/13</td><td>38.46%</td></tr></tbody></table></div>
+    </section>
+
+    <section>
+        <h2>03. Test Type Summary</h2>
+        <div class="table-wrap"><table><thead><tr><th>Test Type</th><th>Total Executed</th><th>PASS</th><th>FAIL</th><th>Pass Rate</th><th>Coverage</th><th>Execution Rate</th></tr></thead><tbody><tr><td>Positive</td><td>10</td><td>10</td><td>0</td><td>100.00%</td><td>10/29</td><td>34.48%</td></tr><tr><td>Negative</td><td>7</td><td>7</td><td>0</td><td>100.00%</td><td>7/16</td><td>43.75%</td></tr><tr><td>Security</td><td>1</td><td>1</td><td>0</td><td>100.00%</td><td>1/1</td><td>100.00%</td></tr><tr><td>Boundary Value</td><td>0</td><td>0</td><td>0</td><td>N/A</td><td>0/1</td><td>0.00%</td></tr><tr><td>Regression</td><td>2</td><td>2</td><td>0</td><td>100.00%</td><td>2/2</td><td>100.00%</td></tr><tr><td>Functional</td><td>1</td><td>0</td><td>1</td><td>0.00%</td><td>1/2</td><td>50.00%</td></tr></tbody></table></div>
+    </section>
+
+    <section>
+        <h2>04. Detailed Test Case Results</h2>
+        <p>PASS: ผลการตรวจสอบผ่านตามเงื่อนไขที่ชุดคำสั่งตรวจสอบจริง | FAIL: ผลการตรวจสอบไม่ผ่านหรือไม่สามารถยืนยันได้ | NOT EXECUTED: ยังไม่ได้ทดสอบ</p>
+        <h3>Login &amp; OTP Verification</h3><div class="table-wrap"><table><thead><tr><th>Test Case ID</th><th>Test Scenario</th><th>Test Condition</th><th>Test Data</th><th>Expected Result</th><th>Actual Result</th><th>Status</th><th>Screenshot Evidence</th></tr></thead><tbody><tr><td>LOG-001</td><td>ตรวจสอบการเปิดหน้าเข้าสู่ระบบ</td><td>เปิดหน้าเข้าสู่ระบบ</td><td>N/A</td><td>ระบบแสดงหน้าเข้าสู่ระบบ พร้อมช่องกรอกหมายเลขโทรศัพท์ ปุ่ม LOGIN และ New Register ได้อย่างถูกต้อง</td><td>ระบบแสดงหน้าเข้าสู่ระบบ พร้อมช่องกรอกหมายเลขโทรศัพท์ ปุ่ม LOGIN และ New Register ได้อย่างถูกต้อง</td><td><span class="status" style="color:#16A34A;background:#16A34A18">PASS</span></td><td><a href="evidence/test_001/ACCOUNT-existing-LOG-001-login-page.png" target="_blank" rel="noopener" title="ACCOUNT-existing-LOG-001-login-page.png"><img src="evidence/test_001/ACCOUNT-existing-LOG-001-login-page.png" alt="ACCOUNT-existing-LOG-001-login-page.png" loading="lazy" style="width:140px;max-width:100%;height:auto;display:block;margin:4px 0;border-radius:4px"></a><a href="evidence/test_001/ACCOUNT-register-LOG-001-login-page.png" target="_blank" rel="noopener" title="ACCOUNT-register-LOG-001-login-page.png"><img src="evidence/test_001/ACCOUNT-register-LOG-001-login-page.png" alt="ACCOUNT-register-LOG-001-login-page.png" loading="lazy" style="width:140px;max-width:100%;height:auto;display:block;margin:4px 0;border-radius:4px"></a></td></tr><tr><td>LOG-002</td><td>ตรวจสอบการเข้าสู่ระบบโดยไม่กรอกหมายเลขโทรศัพท์</td><td>เว้นช่องหมายเลขโทรศัพท์ว่างแล้วกด LOGIN</td><td>หมายเลขโทรศัพท์ว่าง</td><td>ระบบแสดงข้อความ &#x27;กรุณากรอกเบอร์โทรศัพท์ให้ครบ 10 หลัก&#x27; และไม่เปิดหน้าต่าง OTP หรือเข้าสู่ระบบ</td><td>ระบบแสดงข้อความ &#x27;กรุณากรอกเบอร์โทรศัพท์ให้ครบ 10 หลัก&#x27; และไม่เปิดหน้าต่าง OTP หรือเข้าสู่ระบบ</td><td><span class="status" style="color:#16A34A;background:#16A34A18">PASS</span></td><td><a href="evidence/test_001/E2E-LOG-002-passed.png" target="_blank" rel="noopener" title="E2E-LOG-002-passed.png"><img src="evidence/test_001/E2E-LOG-002-passed.png" alt="E2E-LOG-002-passed.png" loading="lazy" style="width:140px;max-width:100%;height:auto;display:block;margin:4px 0;border-radius:4px"></a></td></tr><tr><td>LOG-003</td><td>ตรวจสอบการกรอกหมายเลขโทรศัพท์ไม่ครบ 10 หลัก</td><td>กรอกหมายเลขโทรศัพท์ไม่ครบ 10 หลักแล้วกด LOGIN</td><td>หมายเลขโทรศัพท์น้อยกว่า 10 หลัก</td><td>ระบบแสดงข้อความ &#x27;กรุณากรอกเบอร์โทรศัพท์ให้ครบ 10 หลัก&#x27; และไม่เปิดหน้าต่าง OTP หรือเข้าสู่ระบบ</td><td>ระบบแสดงข้อความ &#x27;กรุณากรอกเบอร์โทรศัพท์ให้ครบ 10 หลัก&#x27; และไม่เปิดหน้าต่าง OTP หรือเข้าสู่ระบบ</td><td><span class="status" style="color:#16A34A;background:#16A34A18">PASS</span></td><td><a href="evidence/test_001/E2E-LOG-003-passed.png" target="_blank" rel="noopener" title="E2E-LOG-003-passed.png"><img src="evidence/test_001/E2E-LOG-003-passed.png" alt="E2E-LOG-003-passed.png" loading="lazy" style="width:140px;max-width:100%;height:auto;display:block;margin:4px 0;border-radius:4px"></a></td></tr><tr><td>LOG-004</td><td>ตรวจสอบการกรอกหมายเลขโทรศัพท์ผิดรูปแบบ</td><td>กรอกหมายเลขโทรศัพท์ผิดรูปแบบและดำเนินการเข้าสู่ระบบ</td><td>หมายเลขโทรศัพท์ผิดรูปแบบ</td><td>ระบบแสดงข้อความ &#x27;กรุณากรอกเบอร์โทรศัพท์ให้ครบ 10 หลัก&#x27; และไม่เปิดหน้าต่าง OTP หรือเข้าสู่ระบบ</td><td>ระบบแสดงข้อความ &#x27;กรุณากรอกเบอร์โทรศัพท์ให้ครบ 10 หลัก&#x27; และไม่เปิดหน้าต่าง OTP หรือเข้าสู่ระบบ</td><td><span class="status" style="color:#16A34A;background:#16A34A18">PASS</span></td><td><a href="evidence/test_001/E2E-LOG-004-passed.png" target="_blank" rel="noopener" title="E2E-LOG-004-passed.png"><img src="evidence/test_001/E2E-LOG-004-passed.png" alt="E2E-LOG-004-passed.png" loading="lazy" style="width:140px;max-width:100%;height:auto;display:block;margin:4px 0;border-radius:4px"></a></td></tr><tr><td>LOG-005</td><td>ตรวจสอบการขอรหัส OTP ด้วยบัญชีที่ลงทะเบียนแล้ว</td><td>กรอกหมายเลขโทรศัพท์บัญชีที่ลงทะเบียนแล้วและกด LOGIN</td><td>หมายเลขโทรศัพท์บัญชี QA</td><td>ระบบแสดงหน้าต่าง Mobile Phone Verification พร้อมช่องกรอก OTP จำนวน 6 หลัก หมายเลขอ้างอิง Reference และระยะเวลานับถอยหลังตามที่กำหนด</td><td>ระบบแสดงหน้าต่าง Mobile Phone Verification พร้อมช่องกรอก OTP จำนวน 6 หลัก หมายเลขอ้างอิง Reference และระยะเวลานับถอยหลังตามที่กำหนด</td><td><span class="status" style="color:#16A34A;background:#16A34A18">PASS</span></td><td><a href="evidence/test_001/ACCOUNT-register-LOG-005-otp-request.png" target="_blank" rel="noopener" title="ACCOUNT-register-LOG-005-otp-request.png"><img src="evidence/test_001/ACCOUNT-register-LOG-005-otp-request.png" alt="ACCOUNT-register-LOG-005-otp-request.png" loading="lazy" style="width:140px;max-width:100%;height:auto;display:block;margin:4px 0;border-radius:4px"></a><a href="evidence/test_001/ACCOUNT-register-LOG-005-passed.png" target="_blank" rel="noopener" title="ACCOUNT-register-LOG-005-passed.png"><img src="evidence/test_001/ACCOUNT-register-LOG-005-passed.png" alt="ACCOUNT-register-LOG-005-passed.png" loading="lazy" style="width:140px;max-width:100%;height:auto;display:block;margin:4px 0;border-radius:4px"></a></td></tr><tr><td>LOG-006</td><td>ตรวจสอบการยืนยันรหัส OTP ไม่ครบ 6 หลัก</td><td>หลังขอ OTP กรอกรหัสไม่ครบ 6 หลักแล้วกด Verify Account</td><td>OTP น้อยกว่า 6 หลัก</td><td>เมื่อกดปุ่ม Verify Account ระบบแสดงข้อความแจ้งเตือน &#x27;กรุณากรอกรหัส OTP ให้ครบ 6 หลัก&#x27; โดยยังคงแสดงหน้าต่างยืนยันรหัส OTP และไม่อนุญาตให้เข้าสู่ระบบ</td><td>เมื่อกดปุ่ม Verify Account ระบบแสดงข้อความแจ้งเตือน &#x27;กรุณากรอกรหัส OTP ให้ครบ 6 หลัก&#x27; โดยยังคงแสดงหน้าต่างยืนยันรหัส OTP และไม่อนุญาตให้เข้าสู่ระบบ</td><td><span class="status" style="color:#16A34A;background:#16A34A18">PASS</span></td><td><a href="evidence/test_001/ACCOUNT-register-LOG-006-passed.png" target="_blank" rel="noopener" title="ACCOUNT-register-LOG-006-passed.png"><img src="evidence/test_001/ACCOUNT-register-LOG-006-passed.png" alt="ACCOUNT-register-LOG-006-passed.png" loading="lazy" style="width:140px;max-width:100%;height:auto;display:block;margin:4px 0;border-radius:4px"></a></td></tr><tr><td>LOG-007</td><td>ตรวจสอบการยืนยันรหัส OTP ที่ไม่ถูกต้อง</td><td>หลังขอ OTP กรอกรหัส 6 หลักที่ไม่ตรงกับรหัสที่กำหนดแล้วกด Verify Account</td><td>OTP ไม่ถูกต้อง 6 หลัก</td><td>ระบบปฏิเสธรหัส OTP ที่ไม่ถูกต้อง แสดงข้อความแจ้งเตือน &#x27;รหัส OTP ไม่ถูกต้อง&#x27; และไม่อนุญาตให้เข้าสู่ระบบ</td><td>ระบบปฏิเสธรหัส OTP ที่ไม่ถูกต้อง แสดงข้อความแจ้งเตือน &#x27;รหัส OTP ไม่ถูกต้อง&#x27; และไม่อนุญาตให้เข้าสู่ระบบ</td><td><span class="status" style="color:#16A34A;background:#16A34A18">PASS</span></td><td><a href="evidence/test_001/ACCOUNT-register-LOG-007-passed.png" target="_blank" rel="noopener" title="ACCOUNT-register-LOG-007-passed.png"><img src="evidence/test_001/ACCOUNT-register-LOG-007-passed.png" alt="ACCOUNT-register-LOG-007-passed.png" loading="lazy" style="width:140px;max-width:100%;height:auto;display:block;margin:4px 0;border-radius:4px"></a></td></tr><tr><td>LOG-010</td><td>ตรวจสอบการเข้าสู่ระบบด้วยรหัส OTP ที่ถูกต้อง</td><td>กรอก OTP ที่ถูกต้องและยังไม่หมดอายุแล้วกด Verify Account</td><td>OTP ของบัญชี QA</td><td>ระบบยืนยันรหัส OTP สำเร็จ ปิดหน้าต่างยืนยันตัวตน นำผู้ใช้งานเข้าสู่ระบบ และแสดงเมนูสำหรับผู้ใช้งานได้ถูกต้อง</td><td>ระบบยืนยันรหัส OTP สำเร็จ ปิดหน้าต่างยืนยันตัวตน นำผู้ใช้งานเข้าสู่ระบบ และแสดงเมนูสำหรับผู้ใช้งานได้ถูกต้อง</td><td><span class="status" style="color:#16A34A;background:#16A34A18">PASS</span></td><td><a href="evidence/test_001/ACCOUNT-existing-LOG-010-passed.png" target="_blank" rel="noopener" title="ACCOUNT-existing-LOG-010-passed.png"><img src="evidence/test_001/ACCOUNT-existing-LOG-010-passed.png" alt="ACCOUNT-existing-LOG-010-passed.png" loading="lazy" style="width:140px;max-width:100%;height:auto;display:block;margin:4px 0;border-radius:4px"></a><a href="evidence/test_001/ACCOUNT-register-LOG-010-passed.png" target="_blank" rel="noopener" title="ACCOUNT-register-LOG-010-passed.png"><img src="evidence/test_001/ACCOUNT-register-LOG-010-passed.png" alt="ACCOUNT-register-LOG-010-passed.png" loading="lazy" style="width:140px;max-width:100%;height:auto;display:block;margin:4px 0;border-radius:4px"></a></td></tr><tr><td>LOG-011</td><td>ตรวจสอบการเข้าถึงหน้าที่มีการจำกัดสิทธิ์โดยยังไม่ได้เข้าสู่ระบบ</td><td>เปิดหน้าที่จำกัดสิทธิ์โดยยังไม่ได้เข้าสู่ระบบ</td><td>หน้าที่จำกัดสิทธิ์</td><td>ระบบไม่อนุญาตให้ผู้ใช้งานที่ยังไม่ได้ยืนยันตัวตนเข้าถึงหน้าที่จำกัดสิทธิ์ และนำผู้ใช้งานกลับไปยังหน้า Login</td><td>ระบบไม่อนุญาตให้ผู้ใช้งานที่ยังไม่ได้ยืนยันตัวตนเข้าถึงหน้าที่จำกัดสิทธิ์ และนำผู้ใช้งานกลับไปยังหน้า Login</td><td><span class="status" style="color:#16A34A;background:#16A34A18">PASS</span></td><td><a href="evidence/test_001/E2E-LOG-011-access-control.png" target="_blank" rel="noopener" title="E2E-LOG-011-access-control.png"><img src="evidence/test_001/E2E-LOG-011-access-control.png" alt="E2E-LOG-011-access-control.png" loading="lazy" style="width:140px;max-width:100%;height:auto;display:block;margin:4px 0;border-radius:4px"></a></td></tr><tr><td>LOG-012</td><td>ตรวจสอบการออกจากระบบ</td><td>เข้าสู่ระบบสำเร็จแล้วเลือกออกจากระบบ</td><td>บัญชี QA ที่เข้าสู่ระบบแล้ว</td><td>ระบบดำเนินการออกจากระบบสำเร็จ ยกเลิกสถานะการเข้าสู่ระบบ และไม่แสดงเมนูสำหรับผู้ใช้งาน</td><td>ระบบดำเนินการออกจากระบบสำเร็จ ยกเลิกสถานะการเข้าสู่ระบบ และไม่แสดงเมนูสำหรับผู้ใช้งาน</td><td><span class="status" style="color:#16A34A;background:#16A34A18">PASS</span></td><td><a href="evidence/test_001/E2E-LOG-012-logout.png" target="_blank" rel="noopener" title="E2E-LOG-012-logout.png"><img src="evidence/test_001/E2E-LOG-012-logout.png" alt="E2E-LOG-012-logout.png" loading="lazy" style="width:140px;max-width:100%;height:auto;display:block;margin:4px 0;border-radius:4px"></a></td></tr></tbody></table></div><h3>Registration</h3><div class="table-wrap"><table><thead><tr><th>Test Case ID</th><th>Test Scenario</th><th>Test Condition</th><th>Test Data</th><th>Expected Result</th><th>Actual Result</th><th>Status</th><th>Screenshot Evidence</th></tr></thead><tbody><tr><td>REG-001</td><td>ตรวจสอบการเปิดหน้าลงทะเบียนผู้ใช้งานใหม่</td><td>เลือก New Register จากหน้าเข้าสู่ระบบ</td><td>N/A</td><td>ระบบแสดงหน้าลงทะเบียน พร้อมแบบฟอร์มและองค์ประกอบสำหรับกรอกข้อมูลผู้ใช้งานได้อย่างถูกต้อง</td><td>บัญชีลงทะเบียนใหม่มีอยู่แล้ว ต้องใช้บัญชี QA ใหม่เพื่อทดสอบการลงทะเบียน</td><td><span class="status" style="color:#94A3B8;background:#94A3B818">NOT EXECUTED</span></td><td>—</td></tr><tr><td>REG-002</td><td>ตรวจสอบช่องข้อมูลจำเป็นที่ยังไม่ได้กรอก</td><td>เปิดแบบฟอร์มลงทะเบียนและตรวจสอบช่องจำเป็นที่เว้นว่าง</td><td>ช่องข้อมูลจำเป็นว่าง</td><td>ระบบสามารถตรวจพบช่องข้อมูลจำเป็น ที่ยังไม่ได้ระบุค่า และแสดงสถานะการตรวจสอบข้อมูลตามเงื่อนไข</td><td>บัญชีลงทะเบียนใหม่มีอยู่แล้ว ต้องใช้บัญชี QA ใหม่เพื่อทดสอบการลงทะเบียน</td><td><span class="status" style="color:#94A3B8;background:#94A3B818">NOT EXECUTED</span></td><td>—</td></tr><tr><td>REG-003</td><td>ตรวจสอบการอัปโหลดรูปโปรไฟล์ที่ถูกต้อง</td><td>เลือกอัปโหลดรูปโปรไฟล์ประเภทและขนาดที่รองรับ</td><td>ไฟล์รูปภาพที่รองรับ</td><td>ระบบสามารถรับไฟล์รูปภาพที่ตรงตามเงื่อนไขของระบบ และแสดงภาพตัวอย่างรูปโปรไฟล์ที่อัปโหลดใหม่ได้อย่างถูกต้อง</td><td>บัญชีลงทะเบียนใหม่มีอยู่แล้ว ต้องใช้บัญชี QA ใหม่เพื่อทดสอบการลงทะเบียน</td><td><span class="status" style="color:#94A3B8;background:#94A3B818">NOT EXECUTED</span></td><td>—</td></tr><tr><td>REG-004</td><td>ตรวจสอบการอัปโหลดรูปโปรไฟล์ผิดประเภท</td><td>เลือกอัปโหลดไฟล์ที่ไม่ใช่รูปภาพในช่องรูปโปรไฟล์</td><td>ไฟล์ที่ไม่ใช่รูปภาพ</td><td>ระบบปฏิเสธไฟล์ที่มีประเภทไม่ตรงตามเงื่อนไขของรูปโปรไฟล์ พร้อมแสดงข้อความแจ้งเตือนเกี่ยวกับประเภทไฟล์ที่ไม่รองรับ</td><td>บัญชีลงทะเบียนใหม่มีอยู่แล้ว ต้องใช้บัญชี QA ใหม่เพื่อทดสอบการลงทะเบียน</td><td><span class="status" style="color:#94A3B8;background:#94A3B818">NOT EXECUTED</span></td><td>—</td></tr><tr><td>REG-005</td><td>ตรวจสอบการอัปโหลดรูปโปรไฟล์ที่มีขนาดเกินค่าที่กำหนด</td><td>เลือกอัปโหลดรูปโปรไฟล์ขนาดเกิน 200 KB</td><td>รูปภาพขนาดเกิน 200 KB</td><td>ระบบปฏิเสธไฟล์รูปภาพที่มีขนาดเกินขนาดสูงสุดที่รองรับ พร้อมแสดงข้อความแจ้งเตือนเกี่ยวกับข้อจำกัดด้านขนาดไฟล์</td><td>บัญชีลงทะเบียนใหม่มีอยู่แล้ว ต้องใช้บัญชี QA ใหม่เพื่อทดสอบการลงทะเบียน</td><td><span class="status" style="color:#94A3B8;background:#94A3B818">NOT EXECUTED</span></td><td>—</td></tr><tr><td>REG-006</td><td>ตรวจสอบการกรอกข้อมูลส่วนบุคคลที่ถูกต้อง</td><td>กรอกข้อมูลส่วนบุคคลตามรูปแบบที่กำหนด</td><td>ข้อมูลส่วนบุคคลของบัญชี QA ใหม่</td><td>ระบบสามารถรับข้อมูลส่วนบุคคลตามรูปแบบที่กำหนด ค่าที่แสดงตรงกับข้อมูลทดสอบ และไม่พบข้อผิดพลาดในช่องข้อมูลที่ดำเนินการตรวจสอบ</td><td>บัญชีลงทะเบียนใหม่มีอยู่แล้ว ต้องใช้บัญชี QA ใหม่เพื่อทดสอบการลงทะเบียน</td><td><span class="status" style="color:#94A3B8;background:#94A3B818">NOT EXECUTED</span></td><td>—</td></tr><tr><td>REG-007</td><td>ตรวจสอบการกรอกข้อมูลส่วนบุคคลผิดรูปแบบ</td><td>กรอกอีเมลผิดรูปแบบในแบบฟอร์มลงทะเบียน</td><td>อีเมลผิดรูปแบบ</td><td>ระบบตรวจพบข้อมูลที่ไม่ตรงตามรูปแบบ เช่น อีเมลที่ไม่ถูกต้อง และแสดงสถานะหรือข้อความแจ้งเตือนข้อผิดพลาดของช่องข้อมูล</td><td>บัญชีลงทะเบียนใหม่มีอยู่แล้ว ต้องใช้บัญชี QA ใหม่เพื่อทดสอบการลงทะเบียน</td><td><span class="status" style="color:#94A3B8;background:#94A3B818">NOT EXECUTED</span></td><td>—</td></tr><tr><td>REG-008</td><td>ตรวจสอบการกรอกข้อมูลที่เคยลงทะเบียนแล้ว</td><td>กรอกหมายเลขบัญชีธนาคารที่เคยลงทะเบียนแล้ว</td><td>หมายเลขบัญชีธนาคารของบัญชี QA เดิม</td><td>ระบบสามารถตรวจพบข้อมูลซ้ำ เช่น หมายเลขบัญชีธนาคารที่เคยใช้ลงทะเบียนในระบบ และแสดงข้อความแจ้งเตือนเพื่อป้องกันการใช้ข้อมูลซ้ำ</td><td>บัญชีลงทะเบียนใหม่มีอยู่แล้ว ต้องใช้บัญชี QA ใหม่เพื่อทดสอบการลงทะเบียน</td><td><span class="status" style="color:#94A3B8;background:#94A3B818">NOT EXECUTED</span></td><td>—</td></tr><tr><td>REG-009</td><td>ตรวจสอบการกรอกที่อยู่ตามบัตรประชาชน</td><td>เลือกข้อมูลที่อยู่ตามบัตรประชาชน</td><td>ตำบล/แขวง อำเภอ/เขต จังหวัด รหัสไปรษณีย์</td><td>ระบบแสดงรายการที่อยู่ให้เลือก และสามารถระบุข้อมูลตำบลหรือแขวง อำเภอหรือเขต จังหวัด และรหัสไปรษณีย์ได้สัมพันธ์กัน</td><td>บัญชีลงทะเบียนใหม่มีอยู่แล้ว ต้องใช้บัญชี QA ใหม่เพื่อทดสอบการลงทะเบียน</td><td><span class="status" style="color:#94A3B8;background:#94A3B818">NOT EXECUTED</span></td><td>—</td></tr><tr><td>REG-010</td><td>ตรวจสอบการเลือกที่อยู่ปัจจุบันเป็นที่อยู่เดียวกับบัตรประชาชน</td><td>เลือกให้ที่อยู่ปัจจุบันตรงกับที่อยู่ตามบัตรประชาชน</td><td>ตัวเลือกที่อยู่เดียวกัน</td><td>ระบบแสดงสถานะการเลือกที่อยู่เดียวกับบัตรประชาชน และซ่อนส่วนกรอกรายละเอียดที่อยู่ปัจจุบันเพิ่มเติม</td><td>บัญชีลงทะเบียนใหม่มีอยู่แล้ว ต้องใช้บัญชี QA ใหม่เพื่อทดสอบการลงทะเบียน</td><td><span class="status" style="color:#94A3B8;background:#94A3B818">NOT EXECUTED</span></td><td>—</td></tr><tr><td>REG-011</td><td>ตรวจสอบการกรอกที่อยู่ปัจจุบันที่แตกต่างจากบัตรประชาชน</td><td>เลือกที่อยู่ปัจจุบันต่างจากบัตรประชาชนและกรอกข้อมูล</td><td>ข้อมูลที่อยู่ปัจจุบันของ QA</td><td>ระบบแสดงส่วนกรอกข้อมูลที่อยู่ปัจจุบัน และสามารถระบุรายละเอียดที่อยู่ ตำบลหรือแขวง อำเภอหรือเขต จังหวัด และรหัสไปรษณีย์ได้ตรงตามข้อมูลทดสอบ</td><td>บัญชีลงทะเบียนใหม่มีอยู่แล้ว ต้องใช้บัญชี QA ใหม่เพื่อทดสอบการลงทะเบียน</td><td><span class="status" style="color:#94A3B8;background:#94A3B818">NOT EXECUTED</span></td><td>—</td></tr><tr><td>REG-012</td><td>ตรวจสอบการกรอกข้อมูลการศึกษา</td><td>กรอกข้อมูลการศึกษาในแบบฟอร์ม</td><td>สถานะ ระดับ และชื่อสถานศึกษา</td><td>ระบบสามารถรับข้อมูลสถานะการศึกษา ระดับการศึกษา และชื่อสถานศึกษา ได้ตรงตามข้อมูลทดสอบ โดยไม่พบข้อผิดพลาดของช่องข้อมูลที่ตรวจสอบ</td><td>บัญชีลงทะเบียนใหม่มีอยู่แล้ว ต้องใช้บัญชี QA ใหม่เพื่อทดสอบการลงทะเบียน</td><td><span class="status" style="color:#94A3B8;background:#94A3B818">NOT EXECUTED</span></td><td>—</td></tr><tr><td>REG-013</td><td>ตรวจสอบการกรอกหมายเลขบัญชีธนาคารที่ถูกต้อง</td><td>กรอกหมายเลขบัญชีธนาคารที่ถูกต้องและไม่ซ้ำ</td><td>หมายเลขบัญชี QA ใหม่ 10 หลัก</td><td>ระบบสามารถรับหมายเลขบัญชีธนาคาร จำนวน 10 หลัก ค่าที่แสดงตรงกับข้อมูลทดสอบ และไม่พบข้อความแจ้งเตือนหมายเลขบัญชีซ้ำหรือผิดรูปแบบขณะดำเนินการตรวจสอบ</td><td>บัญชีลงทะเบียนใหม่มีอยู่แล้ว ต้องใช้บัญชี QA ใหม่เพื่อทดสอบการลงทะเบียน</td><td><span class="status" style="color:#94A3B8;background:#94A3B818">NOT EXECUTED</span></td><td>—</td></tr><tr><td>REG-014</td><td>ตรวจสอบการกรอกหมายเลขบัญชีธนาคารผิดรูปแบบ</td><td>กรอกหมายเลขบัญชีธนาคารไม่ครบตามจำนวนหลักที่กำหนด</td><td>หมายเลขบัญชีธนาคารไม่ครบหลัก</td><td>ระบบตรวจพบหมายเลขบัญชีธนาคารที่ไม่ครบตามจำนวนหลักที่กำหนด และแสดงสถานะหรือข้อความแจ้งเตือนข้อผิดพลาดของช่องข้อมูล</td><td>บัญชีลงทะเบียนใหม่มีอยู่แล้ว ต้องใช้บัญชี QA ใหม่เพื่อทดสอบการลงทะเบียน</td><td><span class="status" style="color:#94A3B8;background:#94A3B818">NOT EXECUTED</span></td><td>—</td></tr><tr><td>REG-015</td><td>ตรวจสอบการอัปโหลดเอกสาร Resume</td><td>เลือกอัปโหลด Resume ที่ตรงตามข้อกำหนด</td><td>ไฟล์ Resume ที่รองรับ</td><td>ระบบสามารถรับเอกสาร Resume ที่ตรงตามประเภทและขนาดไฟล์ที่กำหนด แสดงชื่อไฟล์หรือหลักฐานการอัปโหลด และสามารถยืนยันผลการอัปโหลดสำเร็จได้</td><td>บัญชีลงทะเบียนใหม่มีอยู่แล้ว ต้องใช้บัญชี QA ใหม่เพื่อทดสอบการลงทะเบียน</td><td><span class="status" style="color:#94A3B8;background:#94A3B818">NOT EXECUTED</span></td><td>—</td></tr><tr><td>REG-016</td><td>ตรวจสอบการอัปโหลดรูปถ่ายครึ่งตัว</td><td>เลือกอัปโหลดรูปถ่ายครึ่งตัวที่ตรงตามข้อกำหนด</td><td>ไฟล์รูปถ่ายครึ่งตัวที่รองรับ</td><td>ระบบสามารถรับไฟล์รูปถ่ายครึ่งตัวที่ตรงตามเงื่อนไข แสดงชื่อไฟล์หรือภาพตัวอย่าง และสามารถยืนยันผลการอัปโหลดสำเร็จได้</td><td>บัญชีลงทะเบียนใหม่มีอยู่แล้ว ต้องใช้บัญชี QA ใหม่เพื่อทดสอบการลงทะเบียน</td><td><span class="status" style="color:#94A3B8;background:#94A3B818">NOT EXECUTED</span></td><td>—</td></tr><tr><td>REG-017</td><td>ตรวจสอบการกรอกข้อมูลทักษะภาษา บุคลิกภาพ และประสบการณ์ทำงาน</td><td>กรอกทักษะภาษา บุคลิกภาพ และประสบการณ์ทำงาน</td><td>ระดับภาษาอังกฤษ MBTI ประสบการณ์ ชื่อการทดสอบ ประเภทภาษา คะแนน</td><td>ระบบสามารถรับข้อมูลระดับภาษาอังกฤษ ประเภทบุคลิกภาพ MBTI ประสบการณ์ทำงาน ชื่อการทดสอบภาษา ประเภทภาษา และคะแนน ได้ตรงตามข้อมูลทดสอบ โดยไม่พบข้อผิดพลาดของช่องข้อมูลที่ตรวจสอบ</td><td>บัญชีลงทะเบียนใหม่มีอยู่แล้ว ต้องใช้บัญชี QA ใหม่เพื่อทดสอบการลงทะเบียน</td><td><span class="status" style="color:#94A3B8;background:#94A3B818">NOT EXECUTED</span></td><td>—</td></tr><tr><td>REG-018</td><td>ตรวจสอบการอัปโหลดเอกสารรับรองความสามารถทางภาษา</td><td>เลือกอัปโหลดเอกสารรับรองความสามารถทางภาษา</td><td>ไฟล์เอกสารภาษาที่รองรับ</td><td>ระบบสามารถรับไฟล์เอกสารรับรองความสามารถทางภาษา ที่ตรงตามประเภทและขนาดที่กำหนด และแสดงหลักฐานยืนยันการอัปโหลดสำเร็จ</td><td>บัญชีลงทะเบียนใหม่มีอยู่แล้ว ต้องใช้บัญชี QA ใหม่เพื่อทดสอบการลงทะเบียน</td><td><span class="status" style="color:#94A3B8;background:#94A3B818">NOT EXECUTED</span></td><td>—</td></tr><tr><td>REG-019</td><td>ตรวจสอบการอัปโหลดเอกสารประเภทที่ระบบไม่รองรับ</td><td>เลือกอัปโหลดเอกสารประเภทที่ไม่รองรับ</td><td>ไฟล์เอกสารประเภทที่ไม่รองรับ</td><td>ระบบปฏิเสธไฟล์เอกสารที่มีประเภทไม่ตรงตามเงื่อนไข พร้อมแสดงข้อความแจ้งเตือนเกี่ยวกับประเภทไฟล์ที่ไม่รองรับ</td><td>บัญชีลงทะเบียนใหม่มีอยู่แล้ว ต้องใช้บัญชี QA ใหม่เพื่อทดสอบการลงทะเบียน</td><td><span class="status" style="color:#94A3B8;background:#94A3B818">NOT EXECUTED</span></td><td>—</td></tr><tr><td>REG-020</td><td>ตรวจสอบการส่งใบสมัครโดยยังไม่ได้ยอมรับ PDPA</td><td>กรอกข้อมูลลงทะเบียนและดำเนินการส่งโดยไม่ยอมรับ PDPA</td><td>PDPA = ไม่ยอมรับ</td><td>ระบบป้องกันการดำเนินการส่งใบสมัครก่อนยอมรับ PDPA โดยปิดการใช้งานปุ่ม Submit หรือแสดงข้อความแจ้งเตือนที่เกี่ยวข้อง และไม่ดำเนินการส่งใบสมัคร</td><td>บัญชีลงทะเบียนใหม่มีอยู่แล้ว ต้องใช้บัญชี QA ใหม่เพื่อทดสอบการลงทะเบียน</td><td><span class="status" style="color:#94A3B8;background:#94A3B818">NOT EXECUTED</span></td><td>—</td></tr><tr><td>REG-021</td><td>ตรวจสอบการยอมรับข้อความยินยอมเกี่ยวกับการใช้ข้อมูลส่วนบุคคล PDPA</td><td>เปิดรายละเอียด PDPA และกดยอมรับ</td><td>PDPA = ยอมรับ</td><td>ระบบแสดงรายละเอียดข้อความยินยอม PDPA ผู้ใช้งานสามารถกดปุ่มยอมรับได้ ระบบแสดงสถานะการยอมรับอย่างถูกต้อง และสามารถดำเนินการส่งใบสมัครได้เมื่อข้อมูลครบถ้วน</td><td>บัญชีลงทะเบียนใหม่มีอยู่แล้ว ต้องใช้บัญชี QA ใหม่เพื่อทดสอบการลงทะเบียน</td><td><span class="status" style="color:#94A3B8;background:#94A3B818">NOT EXECUTED</span></td><td>—</td></tr><tr><td>REG-022</td><td>ตรวจสอบการลงทะเบียนผู้ใช้งานใหม่ และเข้าสู่ระบบด้วยบัญชีที่ลงทะเบียน</td><td>กรอกข้อมูลครบ ยอมรับ PDPA ยืนยันการส่งและยืนยัน OTP</td><td>บัญชี QA ใหม่และ OTP ที่ถูกต้อง</td><td>ระบบสามารถรับข้อมูลลงทะเบียน แสดงหน้าต่างยืนยันการส่งใบสมัคร ดำเนินการยืนยันหมายเลขโทรศัพท์ผ่าน OTP ลงทะเบียนสำเร็จ และสามารถเข้าสู่ระบบด้วยบัญชีที่ลงทะเบียนใหม่ได้</td><td>หมายเลขโทรศัพท์ที่กำหนด สำหรับลงทะเบียนใหม่ มีบัญชีอยู่ในระบบแล้ว</td><td><span class="status" style="color:#94A3B8;background:#94A3B818">NOT EXECUTED</span></td><td>—</td></tr></tbody></table></div><h3>Profile Management</h3><div class="table-wrap"><table><thead><tr><th>Test Case ID</th><th>Test Scenario</th><th>Test Condition</th><th>Test Data</th><th>Expected Result</th><th>Actual Result</th><th>Status</th><th>Screenshot Evidence</th></tr></thead><tbody><tr><td>PRF-001</td><td>ตรวจสอบการเปิดหน้าข้อมูลโปรไฟล์</td><td>เข้าสู่ระบบด้วยบัญชีเดิมและเปิด My Profile</td><td>บัญชี QA เดิม</td><td>ระบบแสดงหน้า My Profile พร้อมข้อมูลของผู้ใช้งาน และปุ่ม Edit Profile ได้อย่างถูกต้อง</td><td>ระบบแสดงหน้า My Profile พร้อมข้อมูลของผู้ใช้งาน และปุ่ม Edit Profile ได้อย่างถูกต้อง</td><td><span class="status" style="color:#16A34A;background:#16A34A18">PASS</span></td><td><a href="evidence/test_001/E2E-PRF-001-my-profile.png" target="_blank" rel="noopener" title="E2E-PRF-001-my-profile.png"><img src="evidence/test_001/E2E-PRF-001-my-profile.png" alt="E2E-PRF-001-my-profile.png" loading="lazy" style="width:140px;max-width:100%;height:auto;display:block;margin:4px 0;border-radius:4px"></a></td></tr><tr><td>PRF-002</td><td>ตรวจสอบการเข้าสู่โหมดแก้ไขข้อมูลโปรไฟล์</td><td>กด Edit Profile ในหน้า My Profile</td><td>N/A</td><td>เมื่อกดปุ่ม Edit Profile ระบบอนุญาตให้แก้ไขชื่อเล่น และแสดงปุ่ม Save Changes</td><td>เมื่อกดปุ่ม Edit Profile ระบบอนุญาตให้แก้ไขชื่อเล่น และแสดงปุ่ม Save Changes</td><td><span class="status" style="color:#16A34A;background:#16A34A18">PASS</span></td><td><a href="evidence/test_001/E2E-PRF-002-edit-profile.png" target="_blank" rel="noopener" title="E2E-PRF-002-edit-profile.png"><img src="evidence/test_001/E2E-PRF-002-edit-profile.png" alt="E2E-PRF-002-edit-profile.png" loading="lazy" style="width:140px;max-width:100%;height:auto;display:block;margin:4px 0;border-radius:4px"></a></td></tr><tr><td>PRF-003</td><td>ตรวจสอบการแก้ไขข้อมูลส่วนบุคคลที่ถูกต้อง</td><td>แก้ไขชื่อเล่นในโหมดแก้ไข</td><td>ชื่อเล่นทดสอบที่ถูกต้อง</td><td>ระบบแสดงค่าชื่อเล่นตรงกับข้อมูลทดสอบที่กรอก</td><td>ระบบแสดงค่าชื่อเล่นตรงกับข้อมูลทดสอบที่กรอก</td><td><span class="status" style="color:#16A34A;background:#16A34A18">PASS</span></td><td><a href="evidence/test_001/E2E-PRF-003-profile-edited.png" target="_blank" rel="noopener" title="E2E-PRF-003-profile-edited.png"><img src="evidence/test_001/E2E-PRF-003-profile-edited.png" alt="E2E-PRF-003-profile-edited.png" loading="lazy" style="width:140px;max-width:100%;height:auto;display:block;margin:4px 0;border-radius:4px"></a></td></tr><tr><td>PRF-004</td><td>ตรวจสอบการแก้ไขข้อมูลโปรไฟล์ด้วยข้อมูลที่ไม่ถูกต้องหรือไม่ครบถ้วน</td><td>ล้างชื่อเล่นในโหมดแก้ไขและตรวจสอบการบันทึก</td><td>ชื่อเล่นว่าง</td><td>ระบบตรวจพบข้อมูลที่ไม่ตรงตามเงื่อนไข แสดงข้อความแจ้งเตือน หรือป้องกันการบันทึกข้อมูลที่ไม่ถูกต้อง</td><td>ระบบตรวจพบว่าช่องชื่อเล่นที่จำเป็นยังไม่ได้กรอก</td><td><span class="status" style="color:#16A34A;background:#16A34A18">PASS</span></td><td><a href="evidence/test_001/E2E-PRF-004-passed.png" target="_blank" rel="noopener" title="E2E-PRF-004-passed.png"><img src="evidence/test_001/E2E-PRF-004-passed.png" alt="E2E-PRF-004-passed.png" loading="lazy" style="width:140px;max-width:100%;height:auto;display:block;margin:4px 0;border-radius:4px"></a></td></tr><tr><td>PRF-005</td><td>ตรวจสอบการบันทึกข้อมูลโปรไฟล์หลังแก้ไข</td><td>กรอกชื่อเล่นที่ถูกต้องและกด Save Changes</td><td>ชื่อเล่นทดสอบใหม่</td><td>ระบบสามารถบันทึกข้อมูลที่แก้ไขได้สำเร็จ ออกจากโหมดแก้ไขข้อมูล และแสดงค่าข้อมูลล่าสุดตามที่ผู้ใช้งานกำหนด</td><td>ระบบสามารถบันทึกข้อมูลที่แก้ไขได้สำเร็จ ออกจากโหมดแก้ไขข้อมูล และแสดงค่าข้อมูลล่าสุดตามที่ผู้ใช้งานกำหนด</td><td><span class="status" style="color:#16A34A;background:#16A34A18">PASS</span></td><td><a href="evidence/test_001/E2E-PRF-005-profile-saved.png" target="_blank" rel="noopener" title="E2E-PRF-005-profile-saved.png"><img src="evidence/test_001/E2E-PRF-005-profile-saved.png" alt="E2E-PRF-005-profile-saved.png" loading="lazy" style="width:140px;max-width:100%;height:auto;display:block;margin:4px 0;border-radius:4px"></a></td></tr><tr><td>PRF-006</td><td>ตรวจสอบความคงอยู่ของข้อมูลโปรไฟล์หลังบันทึกและโหลดหน้าใหม่</td><td>โหลดหน้า My Profile ใหม่หลังบันทึก</td><td>ชื่อเล่นที่บันทึกล่าสุด</td><td>เมื่อโหลดหน้า My Profile ใหม่ ระบบยังคงแสดงข้อมูลที่บันทึกไว้ล่าสุด โดยข้อมูลไม่สูญหาย หรือเปลี่ยนกลับเป็นค่าเดิม</td><td>เมื่อโหลดหน้า My Profile ใหม่ ระบบยังคงแสดงข้อมูลที่บันทึกไว้ล่าสุด โดยข้อมูลไม่สูญหาย หรือเปลี่ยนกลับเป็นค่าเดิม</td><td><span class="status" style="color:#16A34A;background:#16A34A18">PASS</span></td><td><a href="evidence/test_001/E2E-PRF-006-profile-save-verified.png" target="_blank" rel="noopener" title="E2E-PRF-006-profile-save-verified.png"><img src="evidence/test_001/E2E-PRF-006-profile-save-verified.png" alt="E2E-PRF-006-profile-save-verified.png" loading="lazy" style="width:140px;max-width:100%;height:auto;display:block;margin:4px 0;border-radius:4px"></a></td></tr></tbody></table></div><h3>Event List &amp; Apply Event</h3><div class="table-wrap"><table><thead><tr><th>Test Case ID</th><th>Test Scenario</th><th>Test Condition</th><th>Test Data</th><th>Expected Result</th><th>Actual Result</th><th>Status</th><th>Screenshot Evidence</th></tr></thead><tbody><tr><td>EVT-001</td><td>ตรวจสอบการเปิดหน้ารายการงานอีเวนต์</td><td>เข้าสู่ระบบและเปิด Event List</td><td>บัญชี QA</td><td>ระบบแสดงหน้า Event List พร้อมรายการงานอีเวนต์ ช่องค้นหา และตัวเลือกสำหรับกรองรายการได้อย่างถูกต้อง</td><td>ระบบแสดงหน้า Event List พร้อมรายการงานอีเวนต์ ช่องค้นหา และตัวเลือกสำหรับกรองรายการได้อย่างถูกต้อง</td><td><span class="status" style="color:#16A34A;background:#16A34A18">PASS</span></td><td><a href="evidence/test_001/E2E-EVT-001-event-list.png" target="_blank" rel="noopener" title="E2E-EVT-001-event-list.png"><img src="evidence/test_001/E2E-EVT-001-event-list.png" alt="E2E-EVT-001-event-list.png" loading="lazy" style="width:140px;max-width:100%;height:auto;display:block;margin:4px 0;border-radius:4px"></a></td></tr><tr><td>EVT-002</td><td>ตรวจสอบการค้นหางานอีเวนต์ด้วยชื่อที่มีอยู่ในระบบ</td><td>ค้นหาด้วยชื่ออีเวนต์ที่มีอยู่</td><td>ชื่ออีเวนต์ที่มีอยู่จริงในระบบทดสอบ</td><td>ระบบแสดงรายการงานอีเวนต์ที่ตรงกับคำค้นหา และสามารถตรวจสอบชื่ออีเวนต์ตามข้อมูลทดสอบได้</td><td>ระบบแสดงรายการงานอีเวนต์ที่ตรงกับคำค้นหา และสามารถตรวจสอบชื่ออีเวนต์ตามข้อมูลทดสอบได้</td><td><span class="status" style="color:#16A34A;background:#16A34A18">PASS</span></td><td><a href="evidence/test_001/E2E-EVT-002-search-event.png" target="_blank" rel="noopener" title="E2E-EVT-002-search-event.png"><img src="evidence/test_001/E2E-EVT-002-search-event.png" alt="E2E-EVT-002-search-event.png" loading="lazy" style="width:140px;max-width:100%;height:auto;display:block;margin:4px 0;border-radius:4px"></a></td></tr><tr><td>EVT-003</td><td>ตรวจสอบการค้นหางานอีเวนต์ด้วยชื่อที่ไม่มีอยู่ในระบบ</td><td>ค้นหาด้วยชื่อที่ไม่มีอยู่</td><td>ชื่ออีเวนต์ที่ไม่มีในระบบทดสอบ</td><td>ไม่พบ Event Card สำหรับคำค้นที่ไม่มีรายการ และค้นหา Event ที่มีอยู่ได้อีกครั้ง</td><td>ไม่พบ Event Card สำหรับคำค้นที่ไม่มีอยู่ และค้นหา Event ที่มีอยู่ได้อีกครั้ง</td><td><span class="status" style="color:#16A34A;background:#16A34A18">PASS</span></td><td><a href="evidence/test_001/E2E-EVT-003-passed.png" target="_blank" rel="noopener" title="E2E-EVT-003-passed.png"><img src="evidence/test_001/E2E-EVT-003-passed.png" alt="E2E-EVT-003-passed.png" loading="lazy" style="width:140px;max-width:100%;height:auto;display:block;margin:4px 0;border-radius:4px"></a></td></tr><tr><td>EVT-004</td><td>ตรวจสอบการกรองรายการงานอีเวนต์ตามสถานะการเปิดรับสมัคร</td><td>เลือกตัวกรองสถานะรายการอีเวนต์</td><td>All Events, Apply Now, Coming Soon, Closed</td><td>ระบบแสดงรายการตามตัวกรองทั้ง 4 สถานะตรงกับรายการอ้างอิงที่ตรวจสอบได้</td><td>ไม่สามารถยืนยันรายการตามตัวกรอง (AssertionError): Event list did not settle or match expected cards; expected=8, actual=12; expected statuses={&#x27;Closed&#x27;: 8}; observed statuses={&#x27;Closed&#x27;: 12}; elapsed=8.1s</td><td><span class="status" style="color:#DC2626;background:#DC262618">FAIL</span></td><td><a href="evidence/test_001/E2E-EVT-004-failed.png" target="_blank" rel="noopener" title="E2E-EVT-004-failed.png"><img src="evidence/test_001/E2E-EVT-004-failed.png" alt="E2E-EVT-004-failed.png" loading="lazy" style="width:140px;max-width:100%;height:auto;display:block;margin:4px 0;border-radius:4px"></a><a href="evidence/test_001/E2E-EVT-004-filter-01-all-events.png" target="_blank" rel="noopener" title="E2E-EVT-004-filter-01-all-events.png"><img src="evidence/test_001/E2E-EVT-004-filter-01-all-events.png" alt="E2E-EVT-004-filter-01-all-events.png" loading="lazy" style="width:140px;max-width:100%;height:auto;display:block;margin:4px 0;border-radius:4px"></a><a href="evidence/test_001/E2E-EVT-004-filter-02-apply-now.png" target="_blank" rel="noopener" title="E2E-EVT-004-filter-02-apply-now.png"><img src="evidence/test_001/E2E-EVT-004-filter-02-apply-now.png" alt="E2E-EVT-004-filter-02-apply-now.png" loading="lazy" style="width:140px;max-width:100%;height:auto;display:block;margin:4px 0;border-radius:4px"></a><a href="evidence/test_001/E2E-EVT-004-filter-03-coming-soon.png" target="_blank" rel="noopener" title="E2E-EVT-004-filter-03-coming-soon.png"><img src="evidence/test_001/E2E-EVT-004-filter-03-coming-soon.png" alt="E2E-EVT-004-filter-03-coming-soon.png" loading="lazy" style="width:140px;max-width:100%;height:auto;display:block;margin:4px 0;border-radius:4px"></a></td></tr><tr><td>EVT-005</td><td>ตรวจสอบการเปิดรายละเอียดงานอีเวนต์</td><td>เลือกเปิดรายละเอียดอีเวนต์</td><td>อีเวนต์ที่เลือกจากรายการ</td><td>ระบบแสดงรายละเอียดของงานอีเวนต์ที่ผู้ใช้งานเลือก และแสดงองค์ประกอบสำหรับสมัครงานตามสถานะของอีเวนต์ได้อย่างถูกต้อง</td><td>ยังไม่มีผลการทดสอบที่บันทึกไว้</td><td><span class="status" style="color:#94A3B8;background:#94A3B818">NOT EXECUTED</span></td><td>—</td></tr><tr><td>EVT-006</td><td>ตรวจสอบการเลือกตำแหน่งงานตามลำดับความต้องการ</td><td>เลือกตำแหน่งงานทั้งสามอันดับ</td><td>ตำแหน่งอันดับ 1, 2 และ 3</td><td>ระบบสามารถเลือกตำแหน่งงานตามลำดับที่ 1, 2 และ 3 โดยตำแหน่งที่แสดงตรงกับข้อมูลที่กำหนด และเป็นไปตามเงื่อนไขของระบบ</td><td>ยังไม่มีผลการทดสอบที่บันทึกไว้</td><td><span class="status" style="color:#94A3B8;background:#94A3B818">NOT EXECUTED</span></td><td>—</td></tr><tr><td>EVT-007</td><td>ตรวจสอบการสมัครเมื่อเลือกเฉพาะอันดับ 2 โดยเว้นอันดับ 1 และ 3</td><td>เลือกเฉพาะอันดับ 2 และตรวจสอบการส่งใบสมัคร</td><td>อันดับ 1 และ 3 ว่าง; อันดับ 2 มีค่า</td><td>ระบบป้องกันการส่งใบสมัครเมื่อไม่เลือกตำแหน่งอันดับ 1 แม้จะเลือกตำแหน่งอันดับอื่นแล้ว</td><td>ยังไม่มีผลการทดสอบที่บันทึกไว้</td><td><span class="status" style="color:#94A3B8;background:#94A3B818">NOT EXECUTED</span></td><td>—</td></tr><tr><td>EVT-008</td><td>ตรวจสอบการตอบแบบสอบถามและการยอมรับ PDPA ตามเงื่อนไขของอีเวนต์</td><td>ตอบแบบสอบถามและยอมรับ PDPA ตามที่อีเวนต์กำหนด</td><td>คำตอบแบบสอบถามและ PDPA ตามเงื่อนไข</td><td>ระบบดำเนินการขั้นตอนที่อีเวนต์กำหนดให้มี (Questionnaire และ/หรือ PDPA) ได้สำเร็จ และสามารถสมัครงานต่อได้</td><td>ยังไม่มีผลการทดสอบที่บันทึกไว้</td><td><span class="status" style="color:#94A3B8;background:#94A3B818">NOT EXECUTED</span></td><td>—</td></tr><tr><td>EVT-009</td><td>ตรวจสอบการสมัครงานอีเวนต์สำเร็จ</td><td>กรอกข้อมูลสมัครครบ ส่งใบสมัคร และตรวจสอบ My Event</td><td>อีเวนต์ที่เปิดรับสมัครและข้อมูลสมัครที่ถูกต้อง</td><td>ระบบสามารถส่งใบสมัครงานอีเวนต์ เมื่อระบุข้อมูลครบถ้วน แสดงผลการสมัครสำเร็จ และแสดงรายการงานที่สมัครในหน้า My Event</td><td>บัญชีสำหรับสมัครใหม่มีใบสมัครอยู่แล้ว</td><td><span class="status" style="color:#94A3B8;background:#94A3B818">NOT EXECUTED</span></td><td>—</td></tr><tr><td>EVT-010</td><td>ตรวจสอบการแก้ไขและบันทึกลำดับตำแหน่งงานในหน้า My Event</td><td>เปิดรายการที่สมัครใน My Event แก้ไขอันดับ บันทึก และเปิดตรวจสอบอีกครั้ง</td><td>ตำแหน่งงานใหม่และสถานะคาดหวังถ้ามี</td><td>ระบบแสดงรายการอีเวนต์ที่สมัคร สามารถแก้ไขและบันทึกลำดับตำแหน่งงานได้ เมื่อเปิดตรวจสอบข้อมูลอีกครั้งระบบแสดงตำแหน่งล่าสุด และตรวจสอบสถานะการสมัครเพิ่มเติมเมื่อมีการกำหนดสถานะที่คาดหวัง</td><td>Event and updated saved positions verified after reopening; application status not asserted (not configured)</td><td><span class="status" style="color:#16A34A;background:#16A34A18">PASS</span></td><td><a href="evidence/test_001/E2E-EVT-010-update-verified.png" target="_blank" rel="noopener" title="E2E-EVT-010-update-verified.png"><img src="evidence/test_001/E2E-EVT-010-update-verified.png" alt="E2E-EVT-010-update-verified.png" loading="lazy" style="width:140px;max-width:100%;height:auto;display:block;margin:4px 0;border-radius:4px"></a></td></tr><tr><td>EVT-011</td><td>ตรวจสอบการสมัครเมื่อไม่เลือกตำแหน่งใดเลย</td><td>เว้นตำแหน่งทั้งสามอันดับและตรวจสอบการส่งใบสมัคร</td><td>อันดับ 1, 2 และ 3 ว่าง</td><td>ระบบป้องกันการส่งใบสมัครเมื่อไม่เลือกตำแหน่งทั้งสามอันดับ</td><td>ยังไม่มีผลการทดสอบที่บันทึกไว้</td><td><span class="status" style="color:#94A3B8;background:#94A3B818">NOT EXECUTED</span></td><td>—</td></tr><tr><td>EVT-012</td><td>ตรวจสอบความพร้อมของฟอร์มเมื่อเลือกเฉพาะอันดับ 1</td><td>เลือกเฉพาะอันดับ 1 และตรวจสอบความพร้อมโดยไม่ส่งใบสมัคร</td><td>อันดับ 1 มีค่า; อันดับ 2 และ 3 ว่าง</td><td>ระบบแสดงตำแหน่งอันดับ 1 ตรงตามที่เลือก อันดับ 2 และ 3 ว่างได้ ช่องตำแหน่งผ่าน native validation และปุ่ม Submit พร้อมใช้งาน โดยยังไม่ส่งใบสมัคร</td><td>ยังไม่มีผลการทดสอบที่บันทึกไว้</td><td><span class="status" style="color:#94A3B8;background:#94A3B818">NOT EXECUTED</span></td><td>—</td></tr><tr><td>EVT-013</td><td>ตรวจสอบความพร้อมของฟอร์มเมื่อเลือกอันดับ 1 และ 2</td><td>เลือกอันดับ 1 และ 2 และตรวจสอบความพร้อมโดยไม่ส่งใบสมัคร</td><td>อันดับ 1 และ 2 มีค่า; อันดับ 3 ว่าง</td><td>ระบบแสดงตำแหน่งอันดับ 1 และ 2 ตรงตามที่เลือก อันดับ 3 ว่างได้ ช่องตำแหน่งผ่าน native validation และปุ่ม Submit พร้อมใช้งาน โดยยังไม่ส่งใบสมัคร</td><td>ยังไม่มีผลการทดสอบที่บันทึกไว้</td><td><span class="status" style="color:#94A3B8;background:#94A3B818">NOT EXECUTED</span></td><td>—</td></tr></tbody></table></div>
+    </section>
+
+    <section>
+        <h2>05. Failed Checkpoints</h2>
+
+        <h3>Event List &amp; Apply Event</h3><div class="table-wrap"><table><thead><tr><th>Test Case ID</th><th>Test Scenario</th><th>Test Condition</th><th>Test Data</th><th>Expected Result</th><th>Actual Result</th><th>Status</th><th>Screenshot Evidence</th></tr></thead><tbody><tr><td>EVT-004</td><td>ตรวจสอบการกรองรายการงานอีเวนต์ตามสถานะการเปิดรับสมัคร</td><td>เลือกตัวกรองสถานะรายการอีเวนต์</td><td>All Events, Apply Now, Coming Soon, Closed</td><td>ระบบแสดงรายการตามตัวกรองทั้ง 4 สถานะตรงกับรายการอ้างอิงที่ตรวจสอบได้</td><td>ไม่สามารถยืนยันรายการตามตัวกรอง (AssertionError): Event list did not settle or match expected cards; expected=8, actual=12; expected statuses={&#x27;Closed&#x27;: 8}; observed statuses={&#x27;Closed&#x27;: 12}; elapsed=8.1s</td><td><span class="status" style="color:#DC2626;background:#DC262618">FAIL</span></td><td><a href="evidence/test_001/E2E-EVT-004-failed.png" target="_blank" rel="noopener" title="E2E-EVT-004-failed.png"><img src="evidence/test_001/E2E-EVT-004-failed.png" alt="E2E-EVT-004-failed.png" loading="lazy" style="width:140px;max-width:100%;height:auto;display:block;margin:4px 0;border-radius:4px"></a><a href="evidence/test_001/E2E-EVT-004-filter-01-all-events.png" target="_blank" rel="noopener" title="E2E-EVT-004-filter-01-all-events.png"><img src="evidence/test_001/E2E-EVT-004-filter-01-all-events.png" alt="E2E-EVT-004-filter-01-all-events.png" loading="lazy" style="width:140px;max-width:100%;height:auto;display:block;margin:4px 0;border-radius:4px"></a><a href="evidence/test_001/E2E-EVT-004-filter-02-apply-now.png" target="_blank" rel="noopener" title="E2E-EVT-004-filter-02-apply-now.png"><img src="evidence/test_001/E2E-EVT-004-filter-02-apply-now.png" alt="E2E-EVT-004-filter-02-apply-now.png" loading="lazy" style="width:140px;max-width:100%;height:auto;display:block;margin:4px 0;border-radius:4px"></a><a href="evidence/test_001/E2E-EVT-004-filter-03-coming-soon.png" target="_blank" rel="noopener" title="E2E-EVT-004-filter-03-coming-soon.png"><img src="evidence/test_001/E2E-EVT-004-filter-03-coming-soon.png" alt="E2E-EVT-004-filter-03-coming-soon.png" loading="lazy" style="width:140px;max-width:100%;height:auto;display:block;margin:4px 0;border-radius:4px"></a></td></tr></tbody></table></div>
+    </section>
+
+
+
+    <section>
+        <h2>06. Pytest Execution Summary</h2>
+
+        <div class="metrics"><div class="metric"><div>Total Executed Scripts</div><strong style="color:#304FC9">1</strong></div><div class="metric"><div>PASS</div><strong style="color:#16A34A">1</strong></div><div class="metric"><div>FAIL</div><strong style="color:#DC2626">0</strong></div><div class="metric"><div>Pass Rate</div><strong style="color:#16A34A">100.00%</strong></div></div>
+
+        <div class="chart-layout"><div class="donut" style="background:conic-gradient(#16A34A 0% 100.000000%, #DC2626 100.000000% 100%)"><div class="donut-center"><strong>1</strong><small>Executed Scripts</small></div></div><div class="legend"><div class="legend-item"><span class="dot" style="background:#16A34A"></span><span>PASS</span><b>1</b></div><div class="legend-item"><span class="dot" style="background:#DC2626"></span><span>FAIL</span><b>0</b></div></div></div>
+
+        <p>
+            Total recorded duration:
+            190.14 seconds
+        </p>
+
+        <p class="muted">
+            Pytest scripts and test case IDs
+            are counted separately.
+        </p>
+    </section>
+
+    <section>
+        <h2>07. Pytest Test Report</h2>
+        <div class="table-wrap"><table><thead><tr><th>Test Case ID</th><th>Module</th><th>Test Name</th><th>Status</th><th>Duration (s)</th><th>Error</th><th>Phase</th><th>Screenshots</th></tr></thead><tbody><tr><td></td><td>Staff End-to-End</td><td>test_staff_complete_flow[chromium]</td><td><span class="status" style="color:#16A34A;background:#16A34A18">PASS</span></td><td>190.14</td><td></td><td></td><td>35</td></tr></tbody></table></div>
+    </section>
+
+    <section>
+        <h2>08. Step Report</h2>
+        <div class="table-wrap"><table><thead><tr><th>Test Case ID</th><th>Test Name</th><th>Actual Result / Step</th><th>Status</th></tr></thead><tbody><tr><td>LOG-001</td><td>tests/test_staff_e2e.py::test_staff_complete_flow[chromium]</td><td>ระบบแสดงหน้าเข้าสู่ระบบ พร้อมช่องกรอกหมายเลขโทรศัพท์ ปุ่ม LOGIN และ New Register ได้อย่างถูกต้อง</td><td><span class="status" style="color:#16A34A;background:#16A34A18">PASS</span></td></tr><tr><td>LOG-002</td><td>tests/test_staff_e2e.py::test_staff_complete_flow[chromium]</td><td>ระบบแสดงข้อความ &#x27;กรุณากรอกเบอร์โทรศัพท์ให้ครบ 10 หลัก&#x27; และไม่เปิดหน้าต่าง OTP หรือเข้าสู่ระบบ</td><td><span class="status" style="color:#16A34A;background:#16A34A18">PASS</span></td></tr><tr><td>LOG-003</td><td>tests/test_staff_e2e.py::test_staff_complete_flow[chromium]</td><td>ระบบแสดงข้อความ &#x27;กรุณากรอกเบอร์โทรศัพท์ให้ครบ 10 หลัก&#x27; และไม่เปิดหน้าต่าง OTP หรือเข้าสู่ระบบ</td><td><span class="status" style="color:#16A34A;background:#16A34A18">PASS</span></td></tr><tr><td>LOG-004</td><td>tests/test_staff_e2e.py::test_staff_complete_flow[chromium]</td><td>ระบบแสดงข้อความ &#x27;กรุณากรอกเบอร์โทรศัพท์ให้ครบ 10 หลัก&#x27; และไม่เปิดหน้าต่าง OTP หรือเข้าสู่ระบบ</td><td><span class="status" style="color:#16A34A;background:#16A34A18">PASS</span></td></tr><tr><td>LOG-001</td><td>tests/test_staff_e2e.py::test_staff_complete_flow[chromium]</td><td>ระบบแสดงหน้าเข้าสู่ระบบ พร้อมช่องกรอกหมายเลขโทรศัพท์ ปุ่ม LOGIN และ New Register ได้อย่างถูกต้อง</td><td><span class="status" style="color:#16A34A;background:#16A34A18">PASS</span></td></tr><tr><td>LOG-005</td><td>tests/test_staff_e2e.py::test_staff_complete_flow[chromium]</td><td>ระบบแสดงหน้าต่าง Mobile Phone Verification พร้อมช่องกรอก OTP จำนวน 6 หลัก หมายเลขอ้างอิง Reference และระยะเวลานับถอยหลังตามที่กำหนด</td><td><span class="status" style="color:#16A34A;background:#16A34A18">PASS</span></td></tr><tr><td>LOG-006</td><td>tests/test_staff_e2e.py::test_staff_complete_flow[chromium]</td><td>เมื่อกดปุ่ม Verify Account ระบบแสดงข้อความแจ้งเตือน &#x27;กรุณากรอกรหัส OTP ให้ครบ 6 หลัก&#x27; โดยยังคงแสดงหน้าต่างยืนยันรหัส OTP และไม่อนุญาตให้เข้าสู่ระบบ</td><td><span class="status" style="color:#16A34A;background:#16A34A18">PASS</span></td></tr><tr><td>LOG-007</td><td>tests/test_staff_e2e.py::test_staff_complete_flow[chromium]</td><td>ระบบปฏิเสธรหัส OTP ที่ไม่ถูกต้อง แสดงข้อความแจ้งเตือน &#x27;รหัส OTP ไม่ถูกต้อง&#x27; และไม่อนุญาตให้เข้าสู่ระบบ</td><td><span class="status" style="color:#16A34A;background:#16A34A18">PASS</span></td></tr><tr><td>LOG-010</td><td>tests/test_staff_e2e.py::test_staff_complete_flow[chromium]</td><td>ระบบยืนยันรหัส OTP สำเร็จ ปิดหน้าต่างยืนยันตัวตน นำผู้ใช้งานเข้าสู่ระบบ และแสดงเมนูสำหรับผู้ใช้งานได้ถูกต้อง</td><td><span class="status" style="color:#16A34A;background:#16A34A18">PASS</span></td></tr><tr><td></td><td>tests/test_staff_e2e.py::test_staff_complete_flow[chromium]</td><td>Login successful</td><td><span class="status" style="color:#16A34A;background:#16A34A18">PASS</span></td></tr><tr><td></td><td>tests/test_staff_e2e.py::test_staff_complete_flow[chromium]</td><td>Target application is visible</td><td><span class="status" style="color:#16A34A;background:#16A34A18">PASS</span></td></tr><tr><td></td><td>tests/test_staff_e2e.py::test_staff_complete_flow[chromium]</td><td>Application details opened and closed</td><td><span class="status" style="color:#16A34A;background:#16A34A18">PASS</span></td></tr><tr><td></td><td>tests/test_staff_e2e.py::test_staff_complete_flow[chromium]</td><td>Updated positions saved and verified (5.78 sec)</td><td><span class="status" style="color:#16A34A;background:#16A34A18">PASS</span></td></tr><tr><td>EVT-010</td><td>tests/test_staff_e2e.py::test_staff_complete_flow[chromium]</td><td>Event and updated saved positions verified after reopening; application status not asserted (not configured)</td><td><span class="status" style="color:#16A34A;background:#16A34A18">PASS</span></td></tr><tr><td></td><td>tests/test_staff_e2e.py::test_staff_complete_flow[chromium]</td><td>Logout successful</td><td><span class="status" style="color:#16A34A;background:#16A34A18">PASS</span></td></tr><tr><td>LOG-001</td><td>tests/test_staff_e2e.py::test_staff_complete_flow[chromium]</td><td>ระบบแสดงหน้าเข้าสู่ระบบ พร้อมช่องกรอกหมายเลขโทรศัพท์ ปุ่ม LOGIN และ New Register ได้อย่างถูกต้อง</td><td><span class="status" style="color:#16A34A;background:#16A34A18">PASS</span></td></tr><tr><td>LOG-010</td><td>tests/test_staff_e2e.py::test_staff_complete_flow[chromium]</td><td>ระบบยืนยันรหัส OTP สำเร็จ ปิดหน้าต่างยืนยันตัวตน นำผู้ใช้งานเข้าสู่ระบบ และแสดงเมนูสำหรับผู้ใช้งานได้ถูกต้อง</td><td><span class="status" style="color:#16A34A;background:#16A34A18">PASS</span></td></tr><tr><td></td><td>tests/test_staff_e2e.py::test_staff_complete_flow[chromium]</td><td>Login successful</td><td><span class="status" style="color:#16A34A;background:#16A34A18">PASS</span></td></tr><tr><td>PRF-001</td><td>tests/test_staff_e2e.py::test_staff_complete_flow[chromium]</td><td>ระบบแสดงหน้า My Profile พร้อมข้อมูลของผู้ใช้งาน และปุ่ม Edit Profile ได้อย่างถูกต้อง</td><td><span class="status" style="color:#16A34A;background:#16A34A18">PASS</span></td></tr><tr><td>PRF-002</td><td>tests/test_staff_e2e.py::test_staff_complete_flow[chromium]</td><td>เมื่อกดปุ่ม Edit Profile ระบบอนุญาตให้แก้ไขชื่อเล่น และแสดงปุ่ม Save Changes</td><td><span class="status" style="color:#16A34A;background:#16A34A18">PASS</span></td></tr><tr><td>PRF-004</td><td>tests/test_staff_e2e.py::test_staff_complete_flow[chromium]</td><td>ระบบตรวจพบว่าช่องชื่อเล่นที่จำเป็นยังไม่ได้กรอก</td><td><span class="status" style="color:#16A34A;background:#16A34A18">PASS</span></td></tr><tr><td>PRF-003</td><td>tests/test_staff_e2e.py::test_staff_complete_flow[chromium]</td><td>ระบบแสดงค่าชื่อเล่นตรงกับข้อมูลทดสอบที่กรอก</td><td><span class="status" style="color:#16A34A;background:#16A34A18">PASS</span></td></tr><tr><td>PRF-005</td><td>tests/test_staff_e2e.py::test_staff_complete_flow[chromium]</td><td>ระบบสามารถบันทึกข้อมูลที่แก้ไขได้สำเร็จ ออกจากโหมดแก้ไขข้อมูล และแสดงค่าข้อมูลล่าสุดตามที่ผู้ใช้งานกำหนด</td><td><span class="status" style="color:#16A34A;background:#16A34A18">PASS</span></td></tr><tr><td>PRF-006</td><td>tests/test_staff_e2e.py::test_staff_complete_flow[chromium]</td><td>เมื่อโหลดหน้า My Profile ใหม่ ระบบยังคงแสดงข้อมูลที่บันทึกไว้ล่าสุด โดยข้อมูลไม่สูญหาย หรือเปลี่ยนกลับเป็นค่าเดิม</td><td><span class="status" style="color:#16A34A;background:#16A34A18">PASS</span></td></tr><tr><td></td><td>tests/test_staff_e2e.py::test_staff_complete_flow[chromium]</td><td>Profile updated successfully</td><td><span class="status" style="color:#16A34A;background:#16A34A18">PASS</span></td></tr><tr><td>EVT-001</td><td>tests/test_staff_e2e.py::test_staff_complete_flow[chromium]</td><td>ระบบแสดงหน้า Event List พร้อมรายการงานอีเวนต์ ช่องค้นหา และตัวเลือกสำหรับกรองรายการได้อย่างถูกต้อง</td><td><span class="status" style="color:#16A34A;background:#16A34A18">PASS</span></td></tr><tr><td></td><td>tests/test_staff_e2e.py::test_staff_complete_flow[chromium]</td><td>Filter All Events: 12 matching event(s)</td><td><span class="status" style="color:#16A34A;background:#16A34A18">PASS</span></td></tr><tr><td></td><td>tests/test_staff_e2e.py::test_staff_complete_flow[chromium]</td><td>Filter Apply Now: 4 matching event(s)</td><td><span class="status" style="color:#16A34A;background:#16A34A18">PASS</span></td></tr><tr><td></td><td>tests/test_staff_e2e.py::test_staff_complete_flow[chromium]</td><td>Filter Coming Soon: 0 matching event(s)</td><td><span class="status" style="color:#16A34A;background:#16A34A18">PASS</span></td></tr><tr><td>EVT-004</td><td>tests/test_staff_e2e.py::test_staff_complete_flow[chromium]</td><td>ไม่สามารถยืนยันรายการตามตัวกรอง (AssertionError): Event list did not settle or match expected cards; expected=8, actual=12; expected statuses={&#x27;Closed&#x27;: 8}; observed statuses={&#x27;Closed&#x27;: 12}; elapsed=8.1s</td><td><span class="status" style="color:#DC2626;background:#DC262618">FAIL</span></td></tr><tr><td>EVT-002</td><td>tests/test_staff_e2e.py::test_staff_complete_flow[chromium]</td><td>ระบบแสดงรายการงานอีเวนต์ที่ตรงกับคำค้นหา และสามารถตรวจสอบชื่ออีเวนต์ตามข้อมูลทดสอบได้</td><td><span class="status" style="color:#16A34A;background:#16A34A18">PASS</span></td></tr><tr><td>EVT-003</td><td>tests/test_staff_e2e.py::test_staff_complete_flow[chromium]</td><td>ไม่พบ Event Card สำหรับคำค้นที่ไม่มีอยู่ และค้นหา Event ที่มีอยู่ได้อีกครั้ง</td><td><span class="status" style="color:#16A34A;background:#16A34A18">PASS</span></td></tr><tr><td></td><td>tests/test_staff_e2e.py::test_staff_complete_flow[chromium]</td><td>My QR opened</td><td><span class="status" style="color:#16A34A;background:#16A34A18">PASS</span></td></tr><tr><td></td><td>tests/test_staff_e2e.py::test_staff_complete_flow[chromium]</td><td>QR downloaded (1.21 sec)</td><td><span class="status" style="color:#16A34A;background:#16A34A18">PASS</span></td></tr><tr><td></td><td>tests/test_staff_e2e.py::test_staff_complete_flow[chromium]</td><td>Work History opened</td><td><span class="status" style="color:#16A34A;background:#16A34A18">PASS</span></td></tr><tr><td></td><td>tests/test_staff_e2e.py::test_staff_complete_flow[chromium]</td><td>Logout successful</td><td><span class="status" style="color:#16A34A;background:#16A34A18">PASS</span></td></tr><tr><td>LOG-011</td><td>tests/test_staff_e2e.py::test_staff_complete_flow[chromium]</td><td>ระบบไม่อนุญาตให้ผู้ใช้งานที่ยังไม่ได้ยืนยันตัวตนเข้าถึงหน้าที่จำกัดสิทธิ์ และนำผู้ใช้งานกลับไปยังหน้า Login</td><td><span class="status" style="color:#16A34A;background:#16A34A18">PASS</span></td></tr><tr><td>LOG-012</td><td>tests/test_staff_e2e.py::test_staff_complete_flow[chromium]</td><td>ระบบดำเนินการออกจากระบบสำเร็จ ยกเลิกสถานะการเข้าสู่ระบบ และไม่แสดงเมนูสำหรับผู้ใช้งาน</td><td><span class="status" style="color:#16A34A;background:#16A34A18">PASS</span></td></tr></tbody></table></div>
+    </section>
+
+
+    </main>
+
+    <footer>
+        EXPOPASS Staff Portal |
+        Automated Web Testing System
+    </footer>
+
+    </body>
+    </html>
+    
